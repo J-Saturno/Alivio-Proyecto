@@ -30,7 +30,7 @@
     @media (max-width: 48rem) { main { margin: 1rem; padding: 1.25rem; } }
   </style>
 </head>
-<body>
+<body th:attr="data-event-url=${token != null ? '/seguimiento/' + token + '/eventos' : null}">
   <nav class="tracking-nav" aria-label="Navegación de seguimiento">
     <a class="tracking-home" th:href="@{/}"><span aria-hidden="true">←</span> Volver al inicio</a>
   </nav>
@@ -39,18 +39,19 @@
     <th:block th:if="${resumen != null}">
       <h1>Estado de tu solicitud</h1>
       <p class="intro">Consulta aquí los cambios de estado registrados por el equipo de coordinación.</p>
+      <p id="estadoConexion" class="hint" role="status" aria-live="polite">Conectando para recibir actualizaciones…</p>
       <dl>
         <dt>Código de solicitud</dt>
         <dd th:text="${resumen.codigo}"></dd>
         <dt>Estado actual</dt>
-        <dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(resumen.estado, '_', ' ')))}"></dd>
+        <dd id="estadoActual" th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(resumen.estado, '_', ' ')))}"></dd>
         <dt>Última actualización</dt>
-        <dd><time th:datetime="${resumen.actualizado}" th:text="${#temporals.format(resumen.actualizado, 'dd/MM/yyyy HH:mm')}"></time></dd>
+        <dd><time id="fechaActualizacion" th:datetime="${resumen.actualizado}" th:text="${#temporals.format(resumen.actualizado, 'dd/MM/yyyy HH:mm')}"></time></dd>
       </dl>
       <section aria-labelledby="tituloHistorial">
         <h2 id="tituloHistorial">Historial de estados</h2>
         <p class="hint">Este historial se registra desde el <span th:text="${#temporals.format(resumen.desde, 'dd/MM/yyyy HH:mm')}"></span>. Los cambios anteriores a esa fecha no se muestran.</p>
-        <ol>
+        <ol id="historialEstados" aria-live="polite">
           <li th:each="paso : ${resumen.historial}">
             <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(paso.estado, '_', ' ')))}"></strong>
             <time th:datetime="${paso.fecha}" th:text="${#temporals.format(paso.fecha, 'dd/MM/yyyy HH:mm')}"></time>
@@ -64,5 +65,6 @@
       <p>Este enlace de seguimiento no está disponible. Solicita uno nuevo al equipo de coordinación por tu canal de contacto habitual.</p>
     </th:block>
   </main>
+  <script th:if="${resumen != null}" th:src="@{/js/seguimiento-live.js}" defer></script>
 </body>
 </html>

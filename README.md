@@ -70,6 +70,12 @@ El coordinador puede generar o renovar el enlace y revocarlo desde la tabla de s
 
 Las respuestas de seguimiento no se almacenan en caché ni se indexan y no envían referencias de navegación. La página no carga recursos externos. En un despliegue público se debe usar HTTPS, evitar registrar rutas secretas en logs del proxy y compartir los enlaces por un canal privado.
 
+Los cambios de estado confirmados en PostgreSQL se envían a la página familiar en vivo mediante Server-Sent Events (SSE). Esta demostración actualiza estados e historial, no transmite ubicación GPS ni datos clínicos. El emisor de eventos vive en memoria; para desplegar varias instancias se necesitaría un canal compartido como Redis Pub/Sub.
+
+## Despliegue en la nube
+
+La aplicación actual sirve Thymeleaf y los recursos del frontend desde el mismo servicio Spring Boot. Para desplegarla en Render se usa un servicio web Docker y PostgreSQL administrado en la misma región; la aplicación se conecta a la base por la red privada. La guía está en [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).
+
 ## Acceso administrativo
 
 Desde la portada seleccionar `Iniciar sesión` e ingresar con las credenciales configuradas. El sistema dirige a las cuentas ADMIN al panel y a pacientes/cuidadores a su espacio. Las páginas y descargas bajo `/admin/**` requieren sesión y rol ADMIN. Los CV no se publican como archivos estáticos.

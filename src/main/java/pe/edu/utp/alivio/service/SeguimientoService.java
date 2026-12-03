@@ -11,6 +11,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
@@ -25,15 +26,18 @@ public class SeguimientoService {
     private final EventoSolicitudRepository eventos;
     private final CuentaPacienteRepository cuentas;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
     private final SecureRandom random = new SecureRandom();
 
     public SeguimientoService(SolicitudRepository solicitudes, AccesoSeguimientoRepository accesos,
-            EventoSolicitudRepository eventos, CuentaPacienteRepository cuentas, Clock clock) {
+            EventoSolicitudRepository eventos, CuentaPacienteRepository cuentas, Clock clock,
+            ApplicationEventPublisher eventPublisher) {
         this.solicitudes = solicitudes;
         this.accesos = accesos;
         this.eventos = eventos;
         this.cuentas = cuentas;
         this.clock = clock;
+        this.eventPublisher = eventPublisher;
     }
 
     public record Paso(EstadoSolicitud estado, LocalDateTime fecha) {}
@@ -114,6 +118,7 @@ public class SeguimientoService {
             acceso.setExpiraEn(null);
         });
         accesos.flush();
+        eventPublisher.publishEvent(new SeguimientoRevocado(solicitud.getCodigo()));
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -126,8 +131,13 @@ public class SeguimientoService {
 
     @Transactional
     public void registrarEvento(Solicitud solicitud) {
-        eventos.saveAndFlush(new EventoSolicitud(solicitud, solicitud.getEstado(), LocalDateTime.now(clock)));
+        LocalDateTime fecha = LocalDateTime.now(clock);
+        eventos.saveAndFlush(new EventoSolicitud(solicitud, solicitud.getEstado(), fecha));
+        eventPublisher.publishEvent(new EstadoSeguimientoActualizado(solicitud.getCodigo(), solicitud.getEstado(), fecha));
     }
+
+    public record EstadoSeguimientoActualizado(String codigo, EstadoSolicitud estado, LocalDateTime fecha) {}
+    public record SeguimientoRevocado(String codigo) {}
 
     @Transactional
     public void eliminarDatos(Solicitud solicitud) {
