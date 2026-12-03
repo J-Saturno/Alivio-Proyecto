@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitudes | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+
+<body class="admin-layout">
+  <main class="container py-5 admin-page">
+    <nav aria-label="Administración" class="admin-nav d-flex flex-wrap align-items-center gap-3 mb-4"><a th:href="@{/}">Inicio</a><a
+        th:href="@{/admin/solicitudes}" aria-current="page">Solicitudes</a><a
+        th:href="@{/admin/pedidos}">Pedidos</a><a
+        th:href="@{/admin/alquileres}">Alquileres</a><a
+        th:href="@{/admin/servicios}">Servicios</a><a
+        th:href="@{/admin/profesionales}">Profesionales</a><a th:href="@{/admin/postulaciones}">Postulaciones</a>
+      <a th:href="@{/admin/productos}">Productos</a>
+      <form th:replace="~{admin/fragments :: logoutButton}"></form>
+    </nav>
+    <header class="admin-page-heading mb-4">
+      <div>
+        <p class="eyebrow">Administración</p>
+        <h1>Solicitudes de atención</h1>
+        <p>Revisa cada necesidad, evalúala y coordina la atención con una profesional disponible.</p>
+      </div>
+    </header>
+    <div th:if="${mensaje}" class="alert alert-success" role="status" aria-live="polite" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" aria-live="polite" th:text="${error}"></div>
+
+    <section aria-label="Resumen de solicitudes" class="row g-3 mb-4">
+      <div class="col-12 col-sm-4">
+        <div class="card h-100 admin-stat-card admin-stat-pending">
+          <div class="card-body">
+            <div class="admin-stat-copy">
+              <p class="mb-2">Pendientes</p><strong class="display-6" th:text="${pendientes}">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-4">
+        <div class="card h-100 admin-stat-card admin-stat-assigned">
+          <div class="card-body">
+            <div class="admin-stat-copy">
+              <p class="mb-2">Asignadas</p><strong class="display-6" th:text="${asignadas}">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-4">
+        <div class="card h-100 admin-stat-card admin-stat-finished">
+          <div class="card-body">
+            <div class="admin-stat-copy">
+              <p class="mb-2">Finalizadas</p><strong class="display-6" th:text="${finalizadas}">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <form th:action="@{/admin/solicitudes}" method="get" class="admin-panel admin-filter-panel row g-3 align-items-end mb-4" role="search">
+      <div class="col-12 col-md-6"><label for="buscarSolicitud" class="form-label">Buscar por código, contacto o
+          paciente</label><input id="buscarSolicitud" class="form-control" type="search" name="q" th:value="${q}"
+          placeholder="Nombre o código"></div>
+      <div class="col-12 col-md-4"><label for="filtrarEstado" class="form-label">Estado</label><select
+          id="filtrarEstado" name="estado" class="form-select">
+          <option value="">Todos los estados</option>
+          <option th:each="opcion : ${estados}" th:value="${opcion}" th:selected="${opcion == estadoSeleccionado}"
+            th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(opcion, '_', ' ')))}"></option>
+        </select></div>
+      <div class="col-12 col-md-2"><button class="btn btn-alivio w-100" type="submit">Filtrar</button></div>
+    </form>
+
+    <div class="admin-panel admin-table-panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle admin-table">
+        <caption class="visually-hidden">Solicitudes de atención</caption>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Paciente</th>
+            <th scope="col">Servicio</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(solicitudes)}">
+            <td colspan="6">No hay solicitudes que coincidan con los filtros.</td>
+          </tr>
+          <tr th:each="solicitud : ${solicitudes}"
+            th:attr="data-edit-codigo=${solicitud.estado.name() == 'PENDIENTE' or solicitud.estado.name() == 'EN_EVALUACION' ? solicitud.codigo : null},data-edit-contacto=${solicitud.nombreContacto},data-edit-telefono=${solicitud.telefonoContacto},data-edit-paciente=${solicitud.nombrePaciente},data-edit-edad=${solicitud.edadPaciente},data-edit-tipo=${solicitud.tipoServicio},data-edit-distrito=${solicitud.distrito},data-edit-fecha=${#temporals.format(solicitud.fechaRequerida, 'yyyy-MM-dd')},data-edit-turno=${solicitud.turno},data-edit-descripcion=${solicitud.descripcion}">
+            <td th:text="${solicitud.codigo}"></td>
+            <td th:text="${solicitud.nombrePaciente}"></td>
+            <td
+              th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(solicitud.tipoServicio, '_', ' ')))}">
+            </td>
+            <td th:text="${#temporals.format(solicitud.fechaRequerida, 'dd/MM/yyyy')}"></td>
+            <td><span class="badge"
+                th:classappend="${solicitud.estado.name() == 'PENDIENTE'} ? 'badge-pending' : 'text-bg-light border'"
+                th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(solicitud.estado, '_', ' ')))}"></span>
+            </td>
+            <td>
+              <div class="admin-row-actions">
+                <div class="admin-row-action-buttons">
+                  <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                    data-bs-target="#modalSolicitudDetalle"
+                    th:attr="data-codigo=${solicitud.codigo},data-contacto=${solicitud.nombreContacto},data-telefono=${solicitud.telefonoContacto},data-paciente=${solicitud.nombrePaciente},data-edad=${solicitud.edadPaciente},data-servicio=${#strings.capitalize(#strings.toLowerCase(#strings.replace(solicitud.tipoServicio, '_', ' ')))},data-distrito=${solicitud.distrito},data-fecha=${#temporals.format(solicitud.fechaRequerida, 'dd/MM/yyyy')},data-turno=${#strings.capitalize(#strings.toLowerCase(#strings.replace(solicitud.turno, '_', ' ')))},data-descripcion=${solicitud.descripcion},data-estado=${solicitud.estado},data-profesional=${solicitud.profesionalAsignado != null ? solicitud.profesionalAsignado.nombreCompleto : ''}">Ver</button>
+                  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalEditarSolicitud"
+                    th:if="${solicitud.estado == T(pe.edu.utp.alivio.model.EstadoSolicitud).PENDIENTE or solicitud.estado == T(pe.edu.utp.alivio.model.EstadoSolicitud).EN_EVALUACION}">Editar</button>
+                  <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalConfirmarEliminacion"
+                    th:if="${solicitud.estado == T(pe.edu.utp.alivio.model.EstadoSolicitud).PENDIENTE or solicitud.estado == T(pe.edu.utp.alivio.model.EstadoSolicitud).CANCELADA}"
+                    th:attr="data-delete-action=@{/admin/solicitudes/{codigo}/eliminar(codigo=${solicitud.codigo})},data-delete-title=${'Eliminar solicitud ' + solicitud.codigo},data-delete-detail=${'Se eliminará la solicitud de ' + solicitud.nombrePaciente + '.'}">Eliminar</button>
+                </div>
+                <details>
+                  <summary>Seguimiento familiar</summary>
+                  <p class="small mt-2 mb-2">Genera un enlace privado válido por 30 días. Renovarlo invalida el anterior; revocarlo cancela el acceso de la familia.</p>
+                  <form th:action="@{/admin/solicitudes/{codigo}/seguimiento/emitir(codigo=${solicitud.codigo})}" method="post" class="mb-2">
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Generar / renovar enlace</button>
+                  </form>
+                  <form th:action="@{/admin/solicitudes/{codigo}/seguimiento/revocar(codigo=${solicitud.codigo})}" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Revocar enlace</button>
+                  </form>
+                </details>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </main>
+
+  <div th:if="${enlaceSeguimiento != null}" class="modal fade" id="modalEnlaceSeguimiento" tabindex="-1"
+    aria-labelledby="tituloModalEnlaceSeguimiento" aria-hidden="true"
+    th:attr="data-open-on-load=${enlaceSeguimiento != null ? 'true' : null}">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="tituloModalEnlaceSeguimiento" tabindex="-1" data-focus-fallback>
+            Comparte el enlace con la familia
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Este enlace privado vence en 30 días. Se muestra solo al generarlo: cópialo y compártelo por el canal de contacto habitual.</p>
+          <p class="text-break">
+            <a th:href="${enlaceSeguimiento}" th:text="${enlaceSeguimiento}" rel="noreferrer"></a>
+          </p>
+          <p class="mb-0">Cualquier persona con el enlace podrá consultar los estados. Renovarlo invalida el enlace anterior.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalEditarSolicitud" tabindex="-1"
+    aria-labelledby="tituloModalEditarSolicitud" aria-hidden="true"
+    th:attr="data-error-modal=${mostrarModalEdicion ? 'true' : null}">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div><p class="eyebrow mb-1" data-edit-solicitud-code></p>
+            <h2 class="modal-title h4" id="tituloModalEditarSolicitud">Editar solicitud</h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form method="post" data-edit-solicitud-form
+          th:action="${codigoEdicion != null} ? @{/admin/solicitudes/{codigo}/editar(codigo=${codigoEdicion})} : @{/admin/solicitudes}"
+          th:object="${solicitudForm}" novalidate>
+          <input type="hidden" name="desdeModal" value="true">
+          <div class="modal-body">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert">
+              <p class="mb-1">Revisa los campos señalados antes de guardar los cambios.</p>
+              <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="editarContactoSolicitud">Nombre de contacto</label>
+                <input class="form-control" id="editarContactoSolicitud" th:field="*{nombreContacto}" maxlength="100"
+                  th:errorclass="is-invalid" aria-describedby="editarContactoSolicitudError" required>
+                <div id="editarContactoSolicitudError" class="invalid-feedback" th:errors="*{nombreContacto}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarTelefonoSolicitud">Celular</label>
+                <input class="form-control" id="editarTelefonoSolicitud" th:field="*{telefonoContacto}" type="tel"
+                  inputmode="numeric" pattern="9[0-9]{8}" maxlength="9" th:errorclass="is-invalid"
+                  aria-describedby="editarTelefonoSolicitudError" required>
+                <div id="editarTelefonoSolicitudError" class="invalid-feedback" th:errors="*{telefonoContacto}"></div></div>
+              <div class="col-md-8"><label class="form-label" for="editarPacienteSolicitud">Paciente</label>
+                <input class="form-control" id="editarPacienteSolicitud" th:field="*{nombrePaciente}" maxlength="100"
+                  th:errorclass="is-invalid" aria-describedby="editarPacienteSolicitudError" required>
+                <div id="editarPacienteSolicitudError" class="invalid-feedback" th:errors="*{nombrePaciente}"></div></div>
+              <div class="col-md-4"><label class="form-label" for="editarEdadSolicitud">Edad (opcional)</label>
+                <input class="form-control" id="editarEdadSolicitud" th:field="*{edadPaciente}" type="number" min="0" max="120"
+                  th:errorclass="is-invalid" aria-describedby="editarEdadSolicitudError">
+                <div id="editarEdadSolicitudError" class="invalid-feedback" th:errors="*{edadPaciente}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarTipoSolicitud">Servicio</label>
+                <select class="form-select" id="editarTipoSolicitud" th:field="*{tipoServicio}"
+                  th:errorclass="is-invalid" aria-describedby="editarTipoSolicitudError" required>
+                  <option value="">Selecciona un servicio</option>
+                  <option th:each="tipo : ${tiposServicio}" th:value="${tipo}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(tipo, '_', ' ')))}"></option>
+                </select><div id="editarTipoSolicitudError" class="invalid-feedback" th:errors="*{tipoServicio}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarDistritoSolicitud">Distrito</label>
+                <input class="form-control" id="editarDistritoSolicitud" th:field="*{distrito}" maxlength="80"
+                  th:errorclass="is-invalid" aria-describedby="editarDistritoSolicitudError" required>
+                <div id="editarDistritoSolicitudError" class="invalid-feedback" th:errors="*{distrito}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarFechaSolicitud">Fecha requerida</label>
+                <input class="form-control" id="editarFechaSolicitud" th:field="*{fechaRequerida}" type="date"
+                  th:errorclass="is-invalid" aria-describedby="editarFechaSolicitudError" required>
+                <div id="editarFechaSolicitudError" class="invalid-feedback" th:errors="*{fechaRequerida}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarTurnoSolicitud">Turno</label>
+                <select class="form-select" id="editarTurnoSolicitud" th:field="*{turno}"
+                  th:errorclass="is-invalid" aria-describedby="editarTurnoSolicitudError" required>
+                  <option value="">Selecciona un turno</option>
+                  <option th:each="turno : ${turnos}" th:value="${turno}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(turno, '_', ' ')))}"></option>
+                </select><div id="editarTurnoSolicitudError" class="invalid-feedback" th:errors="*{turno}"></div></div>
+              <div class="col-12"><label class="form-label" for="editarDescripcionSolicitud">Necesidad de atención</label>
+                <textarea class="form-control" id="editarDescripcionSolicitud" th:field="*{descripcion}"
+                  rows="4" maxlength="500" th:errorclass="is-invalid"
+                  aria-describedby="editarDescripcionSolicitudError" required></textarea>
+                <div id="editarDescripcionSolicitudError" class="invalid-feedback" th:errors="*{descripcion}"></div></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn btn-alivio" type="submit">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalSolicitudDetalle" tabindex="-1" aria-labelledby="tituloModalSolicitudDetalle"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h4" id="tituloModalSolicitudDetalle" tabindex="-1" data-focus-fallback>Solicitud <span
+              data-detail="codigo"></span></h2><button type="button" class="btn-close" data-bs-dismiss="modal"
+            aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <dl class="row mb-4">
+            <dt class="col-sm-4">Paciente</dt>
+            <dd class="col-sm-8" data-detail="paciente"></dd>
+            <dt class="col-sm-4">Edad</dt>
+            <dd class="col-sm-8" data-detail="edad"></dd>
+            <dt class="col-sm-4">Contacto</dt>
+            <dd class="col-sm-8" data-detail="contacto"></dd>
+            <dt class="col-sm-4">Teléfono</dt>
+            <dd class="col-sm-8" data-detail="telefono"></dd>
+            <dt class="col-sm-4">Servicio</dt>
+            <dd class="col-sm-8" data-detail="servicio"></dd>
+            <dt class="col-sm-4">Distrito</dt>
+            <dd class="col-sm-8" data-detail="distrito"></dd>
+            <dt class="col-sm-4">Fecha</dt>
+            <dd class="col-sm-8" data-detail="fecha"></dd>
+            <dt class="col-sm-4">Turno</dt>
+            <dd class="col-sm-8" data-detail="turno"></dd>
+            <dt class="col-sm-4">Necesidad descrita</dt>
+            <dd class="col-sm-8 text-break" data-detail="descripcion"></dd>
+            <dt class="col-sm-4">Estado</dt>
+            <dd class="col-sm-8" data-detail="estado"></dd>
+            <dt class="col-sm-4">Profesional asignada</dt>
+            <dd class="col-sm-8" data-detail="profesional"></dd>
+          </dl>
+          <form data-form="asignar" th:action="@{/admin/solicitudes/{codigo}/asignar(codigo='pendiente')}" method="post"
+            class="border-top pt-3 mb-4" novalidate>
+            <h3 class="h5">Asignar profesional</h3>
+            <p class="form-help" id="asignacionAyuda" aria-live="polite">Buscaremos profesionales compatibles para esta solicitud.</p><label
+              class="form-label" for="profesionalCodigo">Profesional compatible</label><select id="profesionalCodigo"
+              name="profesionalCodigo" class="form-select mb-2" aria-describedby="asignacionAyuda" required>
+              <option value="">Selecciona una profesional</option>
+            </select>
+            <button class="btn btn-alivio" type="submit" disabled>Asignar</button>
+          </form>
+          <form data-form="estado" th:action="@{/admin/solicitudes/{codigo}/estado(codigo='pendiente')}" method="post"
+            class="border-top pt-3" novalidate>
+            <h3 class="h5">Actualizar estado</h3><label class="form-label" for="nuevoEstado">Siguiente
+              estado</label><select id="nuevoEstado" name="estado" class="form-select mb-2" required>
+              <option value="">Selecciona un estado</option>
+              <option value="EN_EVALUACION">En evaluación</option>
+              <option value="EN_ATENCION">En atención</option>
+              <option value="FINALIZADA">Finalizada</option>
+              <option value="CANCELADA">Cancelada</option>
+            </select><button class="btn btn-outline-primary" type="submit">Actualizar estado</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{admin/fragments :: confirmDeleteModal}"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/admin.js}" defer></script>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+</body>
+</html>

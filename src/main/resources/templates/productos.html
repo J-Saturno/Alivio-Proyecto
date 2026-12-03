@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora productos de apoyo para el cuidado y bienestar en casa.">
+  <meta name="_csrf" th:content="${_csrf == null ? '' : _csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf == null ? '' : _csrf.headerName}">
+  <title>Productos | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio-web2-header.css}">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+
+<body>
+  <header th:replace="~{fragments/layout :: navbar}"></header>
+  <main class="product-catalog">
+    <section class="catalog-section section-padding" aria-labelledby="catalog-title">
+      <div class="container">
+        <div th:if="${continuarCompra}" class="alert alert-info catalog-login-notice" role="status">
+          Ya puedes continuar: tu carrito sigue guardado en este navegador.
+          <a class="alert-link" href="#catalog-title">Revisa tus productos</a> y finaliza el pedido cuando estés listo.
+        </div>
+        <div class="catalog-heading">
+          <p class="eyebrow">Cuidado y bienestar en casa</p>
+          <h1 id="catalog-title">Productos para cada necesidad</h1>
+          <p>Explora opciones de referencia y consulta disponibilidad y precio con nuestro equipo.</p>
+        </div>
+
+        <form class="catalog-search" th:action="@{/productos}" method="get" role="search">
+          <label class="visually-hidden" for="busquedaProductos">Buscar productos</label>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="busquedaProductos" type="search" name="busqueda" th:value="${busqueda}"
+            placeholder="Buscar equipos, productos o accesorios...">
+          <input type="hidden" name="tipo" th:value="${tipoSeleccionado}">
+          <input type="hidden" name="categoria" th:value="${categoriaSeleccionada}">
+          <button type="submit" class="visually-hidden">Buscar</button>
+        </form>
+
+        <nav class="catalog-filters" aria-label="Filtrar por tipo de producto">
+          <a class="catalog-filter" th:classappend="${tipoSeleccionado == ''} ? ' is-active' : ''"
+            th:href="@{/productos(categoria=${categoriaSeleccionada}, busqueda=${busqueda})}"
+            th:attr="aria-current=${tipoSeleccionado == '' ? 'true' : null}">Todos</a>
+          <a class="catalog-filter" th:classappend="${tipoSeleccionado == 'VENTA'} ? ' is-active' : ''"
+            th:href="@{/productos(tipo='VENTA', categoria=${categoriaSeleccionada}, busqueda=${busqueda})}"
+            th:attr="aria-current=${tipoSeleccionado == 'VENTA' ? 'true' : null}">Venta</a>
+          <a class="catalog-filter" th:classappend="${tipoSeleccionado == 'ALQUILER'} ? ' is-active' : ''"
+            th:href="@{/productos(tipo='ALQUILER', categoria=${categoriaSeleccionada}, busqueda=${busqueda})}"
+            th:attr="aria-current=${tipoSeleccionado == 'ALQUILER' ? 'true' : null}">Alquiler</a>
+        </nav>
+
+        <nav class="catalog-filters catalog-category-filters" aria-label="Filtrar por categoría">
+          <a class="catalog-filter" th:classappend="${categoriaSeleccionada == ''} ? ' is-active' : ''"
+            th:href="@{/productos(tipo=${tipoSeleccionado}, busqueda=${busqueda})}"
+            th:attr="aria-current=${categoriaSeleccionada == '' ? 'true' : null}">Todas las categorías</a>
+          <a class="catalog-filter" th:each="categoria : ${categorias}"
+            th:classappend="${categoriaSeleccionada == categoria.name()} ? ' is-active' : ''"
+            th:href="@{/productos(tipo=${tipoSeleccionado}, categoria=${categoria.name()}, busqueda=${busqueda})}"
+            th:attr="aria-current=${categoriaSeleccionada == categoria.name() ? 'true' : null}"
+            th:text="${categoria.etiqueta}">Movilidad</a>
+        </nav>
+
+        <p class="catalog-results" aria-live="polite">
+          <span th:text="${#lists.size(productos)}">0</span>
+          <span th:text="${#lists.size(productos) == 1 ? 'opción encontrada' : 'opciones encontradas'}">opciones encontradas</span>
+        </p>
+
+        <div class="catalog-cart-toolbar">
+          <p>Precios referenciales sujetos a disponibilidad.</p>
+          <button class="btn btn-outline-alivio rounded-pill" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#cartDrawer">
+            <i class="fa-solid fa-cart-shopping me-2" aria-hidden="true"></i>Mi carrito
+            <span class="badge text-bg-success ms-1" id="cartCount" aria-live="polite" aria-atomic="true">0</span>
+          </button>
+        </div>
+        <div class="alert alert-warning py-2" id="cartStorageWarning" role="status" hidden></div>
+
+        <div class="catalog-grid" th:if="${!#lists.isEmpty(productos)}">
+          <article class="catalog-card" th:each="producto : ${productos}">
+            <div class="catalog-product-art"
+              th:classappend="' catalog-product-art--' + ${producto.categoriaCodigo}"
+              aria-hidden="true">
+              <i class="catalog-product-icon" th:classappend="' fa-solid ' + ${producto.icono}"></i>
+            </div>
+            <div class="catalog-card-body">
+              <div class="catalog-card-labels">
+                <span class="catalog-badge" th:text="${producto.tipo}">Venta</span>
+                <span class="catalog-category" th:text="${producto.categoria.etiqueta}">Movilidad</span>
+              </div>
+              <h2 th:text="${producto.nombre}">Silla de ruedas estándar</h2>
+              <p class="catalog-description" th:text="${producto.descripcion}">Descripción del producto.</p>
+              <div class="catalog-price" th:text="${producto.precioTexto}">Consultar precio</div>
+              <button th:if="${producto.venta}" class="catalog-card-link" type="button"
+                data-bs-toggle="modal" data-bs-target="#purchaseModal"
+                th:attr="data-product-code=${producto.codigo},data-product-name=${producto.nombre},data-product-price=${producto.precio}">
+                Comprar ahora
+              </button>
+              <button th:if="${producto.alquiler}" class="catalog-card-link" type="button"
+                data-bs-toggle="modal" data-bs-target="#rentalModal"
+                th:attr="data-product-code=${producto.codigo},data-product-name=${producto.nombre},data-monthly-price=${producto.tarifaMensual},data-deposit=${producto.garantiaReembolsable},data-delivery=${producto.envioInstalacion}">
+                Consultar alquiler
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div class="catalog-empty" th:if="${#lists.isEmpty(productos)}">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <h2>No encontramos productos</h2>
+          <p>Prueba con otra búsqueda o selecciona una categoría diferente.</p>
+          <a class="btn btn-outline-alivio rounded-pill px-4" th:href="@{/productos}">Ver todos los productos</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="purchaseModal" tabindex="-1" aria-labelledby="purchaseModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content catalog-modal">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1">Compra de producto</p>
+            <h2 class="modal-title fs-5" id="purchaseModalTitle">Comprar ahora</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="catalog-purchase-product">
+            <h3 class="h5 mb-2" id="purchaseProductName"></h3>
+            <p class="mb-0 text-secondary">Precio unitario
+              <strong class="catalog-purchase-price" id="purchaseProductPrice"></strong>
+            </p>
+          </div>
+          <div class="mt-3">
+            <label for="purchaseQuantity" class="form-label">Cantidad</label>
+            <input class="form-control" id="purchaseQuantity" type="number" min="1" max="20"
+              step="1" value="1" inputmode="numeric">
+          </div>
+          <div class="catalog-purchase-total mt-3">
+            <span>Total estimado</span><strong id="purchaseTotal"></strong>
+          </div>
+          <div class="alert alert-danger mt-3 mb-0" id="purchaseError" role="alert" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Seguir explorando</button>
+          <button type="button" class="btn btn-alivio rounded-pill" id="addToCartButton">
+            <i class="fa-solid fa-cart-plus me-2" aria-hidden="true"></i>Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end catalog-cart-drawer" tabindex="-1"
+    id="cartDrawer" aria-labelledby="cartDrawerTitle" aria-hidden="true">
+    <div class="offcanvas-header">
+      <div>
+        <p class="eyebrow mb-1">Tu selección</p>
+        <h2 class="offcanvas-title fs-5" id="cartDrawerTitle">Mi carrito</h2>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body catalog-cart-drawer-body">
+      <div id="cartItems" class="catalog-cart-items"></div>
+      <div id="cartEmpty" class="catalog-cart-empty">
+        <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+        <p class="mb-1">Tu carrito está vacío</p>
+        <span>Agrega productos para preparar tu pedido.</span>
+      </div>
+    </div>
+    <div class="catalog-cart-drawer-summary">
+      <div class="catalog-cart-total">
+        <span>Total a pagar</span><strong id="cartTotal">S/ 0.00</strong>
+      </div>
+      <p class="small text-secondary mt-2 mb-0">
+        La disponibilidad se confirma antes de coordinar el pago.
+      </p>
+      <div class="alert alert-danger mt-3 mb-0" id="cartError" role="alert" hidden></div>
+    </div>
+    <div class="catalog-cart-drawer-footer">
+      <button type="button" class="btn btn-alivio rounded-pill px-4" id="checkoutButton" disabled>
+        <i class="fa-solid fa-lock me-2" aria-hidden="true"></i>Finalizar compra
+      </button>
+    </div>
+  </div>
+
+  <div class="modal fade" id="checkoutModal" tabindex="-1"
+    aria-labelledby="checkoutModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+      <div class="modal-content catalog-modal">
+        <form id="checkoutForm" novalidate>
+          <div class="modal-header">
+            <div>
+              <p class="eyebrow mb-1">Datos de entrega</p>
+              <h2 class="modal-title fs-5" id="checkoutModalTitle">Completa tu pedido</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-danger" data-validation-summary
+              data-default-message="Revisa los campos señalados." role="alert" hidden>
+              Revisa los campos señalados.
+            </div>
+            <div class="alert alert-danger" id="checkoutError" role="alert" hidden></div>
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <h3 class="h6 mb-3">Contacto</h3>
+                <div class="mb-3">
+                  <label for="checkoutContactName" class="form-label">Nombre de contacto</label>
+                  <input class="form-control" id="checkoutContactName" name="nombreContacto"
+                    type="text" maxlength="100" autocomplete="name" required
+                    aria-describedby="checkoutContactNameError">
+                  <div class="invalid-feedback" id="checkoutContactNameError"
+                    data-validation-for="nombreContacto"
+                    data-default-message="Indica un nombre de contacto válido."></div>
+                </div>
+                <div class="mb-3">
+                  <label for="checkoutEmail" class="form-label">Correo electrónico</label>
+                  <input class="form-control" id="checkoutEmail" name="correoContacto"
+                    type="email" maxlength="100" autocomplete="email" required
+                    aria-describedby="checkoutEmailError">
+                  <div class="invalid-feedback" id="checkoutEmailError"
+                    data-validation-for="correoContacto"
+                    data-default-message="Indica un correo electrónico válido."></div>
+                </div>
+                <div class="mb-4">
+                  <label for="checkoutPhone" class="form-label">Celular</label>
+                  <div class="input-group">
+                    <span class="input-group-text">+51</span>
+                    <input class="form-control" id="checkoutPhone" name="telefonoContacto"
+                      type="tel" inputmode="numeric" pattern="9[0-9]{8}" maxlength="9"
+                      autocomplete="tel-national" placeholder="999999999" required
+                      aria-describedby="checkoutPhoneError">
+                  </div>
+                  <div class="invalid-feedback d-block" id="checkoutPhoneError"
+                    data-validation-for="telefonoContacto"
+                    data-default-message="Ingresa un celular de nueve dígitos"></div>
+                </div>
+                <h3 class="h6 mb-3">Entrega</h3>
+                <div class="mb-3">
+                  <label for="checkoutDistrict" class="form-label">Distrito</label>
+                  <input class="form-control" id="checkoutDistrict" name="distrito"
+                    type="text" maxlength="80" autocomplete="address-level2" required
+                    aria-describedby="checkoutDistrictError">
+                  <div class="invalid-feedback" id="checkoutDistrictError"
+                    data-validation-for="distrito" data-default-message="Indica un distrito válido."></div>
+                </div>
+                <div class="mb-3">
+                  <label for="checkoutAddress" class="form-label">Dirección de entrega</label>
+                  <input class="form-control" id="checkoutAddress" name="direccionEntrega"
+                    type="text" maxlength="250" autocomplete="street-address" required
+                    aria-describedby="checkoutAddressError">
+                  <div class="invalid-feedback" id="checkoutAddressError"
+                    data-validation-for="direccionEntrega"
+                    data-default-message="Indica la dirección de entrega."></div>
+                </div>
+                <div class="mb-2">
+                  <label for="checkoutInstructions" class="form-label">
+                    Indicaciones <span class="text-secondary fw-normal">(opcional)</span>
+                  </label>
+                  <textarea class="form-control" id="checkoutInstructions" name="indicaciones"
+                    rows="2" maxlength="150"></textarea>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <aside class="catalog-checkout-summary">
+                  <h3 class="h6">Resumen del pedido</h3>
+                  <ul id="checkoutItems" class="purchase-order-items list-unstyled mb-3"></ul>
+                  <div class="catalog-purchase-total">
+                    <span>Total inicial</span><strong id="checkoutTotal">S/ 0.00</strong>
+                  </div>
+                  <p class="small text-secondary mt-3 mb-0">
+                    La disponibilidad se confirmará antes de coordinar el pago. No ingreses datos de tarjeta.
+                  </p>
+                </aside>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary rounded-pill"
+              id="returnToCartButton" data-bs-dismiss="modal">Volver al carrito</button>
+            <button type="submit" class="btn btn-alivio rounded-pill px-4" id="submitCheckoutButton">
+              Confirmar compra
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="purchaseSuccessModal" tabindex="-1" aria-labelledby="purchaseSuccessTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content catalog-modal text-center">
+        <div class="modal-body p-4 p-md-5">
+          <div class="catalog-success-icon mb-3"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+          <p class="eyebrow mb-2">Pedido registrado</p>
+          <h2 class="h4" id="purchaseSuccessTitle">¡Gracias por tu compra!</h2>
+          <p id="purchaseSuccessMessage" class="text-secondary mt-3"></p>
+          <p class="mb-4">Código de pedido: <strong id="purchaseSuccessCode"></strong></p>
+          <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+            <a class="btn btn-alivio rounded-pill px-4" th:href="@{/paciente/inicio}">
+              <i class="fa-regular fa-user me-2" aria-hidden="true"></i>Ver en Mi espacio
+            </a>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Seguir explorando</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="rentalModal" tabindex="-1" aria-labelledby="rentalModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+      <div class="modal-content catalog-modal">
+        <form id="rentalForm" novalidate>
+          <div class="modal-header">
+            <div>
+              <p class="eyebrow mb-1">Solicitud de alquiler</p>
+              <h2 class="modal-title fs-5" id="rentalModalTitle">Solicitar alquiler</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="productoCodigo" id="rentalProductCode">
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <div class="catalog-rental-product mb-3">
+                  <span class="small text-secondary">Equipo seleccionado</span>
+                  <h3 class="h5 mb-0" id="rentalProductName"></h3>
+                </div>
+                <div class="alert alert-danger" id="rentalValidationSummary"
+                  data-validation-summary data-default-message="Revisa los campos señalados."
+                  role="alert" hidden>Revisa los campos señalados.</div>
+                <section class="catalog-rental-section" aria-labelledby="rentalContactTitle">
+                  <h3 class="catalog-rental-section-title" id="rentalContactTitle">Datos de contacto</h3>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="rentalContactName" class="form-label">Nombre de contacto</label>
+                      <input class="form-control" id="rentalContactName" name="nombreContacto"
+                        maxlength="100" autocomplete="name" required
+                        aria-describedby="rentalContactNameError">
+                      <div class="invalid-feedback" id="rentalContactNameError"
+                        data-validation-for="nombreContacto"
+                        data-default-message="Indica un nombre de contacto válido."></div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="rentalPhone" class="form-label">Celular</label>
+                      <div class="input-group">
+                        <span class="input-group-text" id="rentalPhonePrefix">+51</span>
+                        <input class="form-control" id="rentalPhone" name="telefonoContacto" type="tel"
+                          inputmode="numeric" pattern="9[0-9]{8}" maxlength="9"
+                          placeholder="987654321" autocomplete="tel-national" required
+                          aria-describedby="rentalPhonePrefix rentalPhoneError">
+                        <div class="invalid-feedback w-100" id="rentalPhoneError"
+                          data-validation-for="telefonoContacto"
+                          data-default-message="Ingresa un celular de nueve dígitos"></div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+                <section class="catalog-rental-section mt-3" aria-labelledby="rentalDeliveryTitle">
+                  <h3 class="catalog-rental-section-title" id="rentalDeliveryTitle">Plazo y entrega</h3>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label for="rentalTerm" class="form-label">Plazo de alquiler</label>
+                      <select class="form-select" id="rentalTerm" name="plazoMeses" required
+                        aria-describedby="rentalTermError">
+                        <option value="1">1 mes</option>
+                        <option value="3">3 meses</option>
+                        <option value="6">6 meses</option>
+                        <option value="12">12 meses</option>
+                      </select>
+                      <div class="invalid-feedback" id="rentalTermError"
+                        data-validation-for="plazoMeses"
+                        data-default-message="Selecciona un plazo válido."></div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="rentalDate" class="form-label">Fecha de entrega deseada</label>
+                      <input class="form-control" id="rentalDate" name="fechaEntrega" type="date"
+                        required aria-describedby="rentalDateError">
+                      <div class="invalid-feedback" id="rentalDateError"
+                        data-validation-for="fechaEntrega"
+                        data-default-message="Selecciona hoy o una fecha posterior."></div>
+                    </div>
+                    <div class="col-12">
+                      <label for="rentalAddress" class="form-label">Dirección de entrega</label>
+                      <input class="form-control" id="rentalAddress" name="direccionEntrega"
+                        maxlength="250" placeholder="Calle, número y distrito" autocomplete="street-address"
+                        required aria-describedby="rentalAddressError">
+                      <div class="invalid-feedback" id="rentalAddressError"
+                        data-validation-for="direccionEntrega"
+                        data-default-message="Indica la dirección de entrega."></div>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-check">
+                        <input class="form-check-input" id="rentalInstallation"
+                          name="requiereInstalacion" type="checkbox">
+                        <label class="form-check-label" for="rentalInstallation">
+                          Requiero envío e instalación
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div class="col-lg-5">
+                <aside class="catalog-rental-aside" aria-labelledby="rentalSummaryTitle">
+                  <h3 class="catalog-rental-section-title" id="rentalSummaryTitle">Resumen de costos</h3>
+                  <div class="catalog-rental-summary">
+                    <div><span>Alquiler mensual</span><strong id="rentalMonthlyPrice"></strong></div>
+                    <div><span>Garantía reembolsable</span><strong id="rentalDeposit"></strong></div>
+                    <div><span>Envío e instalación</span><strong id="rentalDeliveryPrice"></strong></div>
+                    <div class="catalog-cart-total"><span>Total inicial</span><strong id="rentalTotal"></strong></div>
+                  </div>
+                  <p class="small text-secondary mt-3 mb-0">
+                    Incluye el primer mes, la garantía reembolsable y el envío e instalación si los solicitas.
+                    La disponibilidad se confirma antes de coordinar.
+                  </p>
+                </aside>
+              </div>
+            </div>
+            <div class="alert alert-danger mt-3 mb-0" id="rentalError" role="alert" hidden>
+              <span data-rental-error-message></span>
+              <a class="d-block mt-2" id="rentalLoginLink" th:href="@{/cuenta/ingresar(continuar='alquiler')}"
+                target="_blank" rel="noopener" hidden>Iniciar sesión para continuar</a>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-end gap-2">
+            <button type="submit" class="btn btn-alivio rounded-pill" id="generateRentalButton">Generar solicitud</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="rentalSuccessModal" tabindex="-1" aria-labelledby="rentalSuccessTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content catalog-modal text-center">
+        <div class="modal-body p-4 p-md-5">
+          <div class="catalog-success-icon mb-3"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+          <h2 class="h4" id="rentalSuccessTitle">Solicitud generada</h2>
+          <p id="rentalSuccessMessage" class="text-secondary"></p>
+          <p class="mb-4">Código de solicitud: <strong id="rentalSuccessCode"></strong></p>
+          <button type="button" class="btn btn-alivio rounded-pill px-4" data-bs-dismiss="modal">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+  <script th:src="@{/js/productos.js}" defer></script>
+</body>
+
+</html>

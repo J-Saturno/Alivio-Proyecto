@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <header th:fragment="navbar" class="site-header">
+        <nav class="navbar py-3 navbar-expand-lg bg-white shadow-sm" aria-label="Navegación principal">
+            <div class="container-fluid px-4"><a class="navbar-brand d-flex align-items-center" th:href="@{/}"
+                    aria-label="Alivio, ir al inicio"><img th:src="@{/img/salud.png}" alt="Logotipo de Alivio"
+                        width="45" height="45" class="me-2 rounded-pill">
+                    <span class="d-flex flex-column"><span class="brand-title fw-bold lh-base">ALIVIO</span><small
+                            class="brand-subtitle text-secondary fw-bold lh-sm">Atención domiciliaria</small></span></a><button
+                    class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navegacion"
+                    aria-controls="navegacion" aria-expanded="false" aria-label="Abrir navegación"><span
+                        class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navegacion">
+                    <ul class="navbar-nav mx-2 ms-auto align-items-lg-center">
+                        <li class="nav-item mx-2"><a class="nav-link" th:href="@{/}">Inicio</a></li>
+                        <li class="nav-item mx-2"><a class="nav-link" th:href="@{/servicios}">Servicios</a></li>
+                        <li class="nav-item dropdown mx-2">
+                            <a class="nav-link dropdown-toggle" href="#" id="productosDropdown" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">Productos</a>
+                            <ul class="dropdown-menu" aria-labelledby="productosDropdown">
+                                <li><a class="dropdown-item" th:href="@{/productos}">Ver todas las categorías</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" th:href="@{/productos(categoria='MOVILIDAD')}">Movilidad</a></li>
+                                <li><a class="dropdown-item" th:href="@{/productos(categoria='BIENESTAR')}">Bienestar</a></li>
+                                <li><a class="dropdown-item" th:href="@{/productos(categoria='SALUD')}">Salud</a></li>
+                                <li><a class="dropdown-item" th:href="@{/productos(categoria='PROTECCION')}">Protección</a></li>
+                                <li><a class="dropdown-item" th:href="@{/productos(categoria='ASEO_DIARIO')}">Aseo diario</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item mx-2"><a class="nav-link" th:href="@{/nosotros}">Nosotros</a></li>
+                        <li class="nav-item mx-2"><a class="nav-link" th:href="@{/postular}">Únete al equipo</a></li>
+                        <li class="nav-item mx-2"><a class="nav-link"
+                                th:href="@{/admin/solicitudes}">Administración</a></li>
+                        <li class="nav-item ms-lg-3" sec:authorize="isAnonymous()"><a
+                                class="btn btn-alivio nav-cta py-2 px-4 rounded-5"
+                                th:href="@{/cuenta/ingresar}">Iniciar sesión</a></li>
+                        <li class="nav-item ms-lg-3" sec:authorize="hasAnyRole('PACIENTE', 'CUIDADOR')">
+                            <a class="btn btn-alivio nav-cta py-2 px-3 rounded-5" th:href="@{/paciente/inicio}">
+                                <i class="fa-regular fa-user me-1" aria-hidden="true"></i>Mi espacio
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2" sec:authorize="hasAnyRole('PACIENTE', 'CUIDADOR')">
+                            <form th:action="@{/cuenta/salir}" method="post" class="nav-logout-form">
+                                <button class="btn btn-outline-secondary nav-logout py-2 px-3 rounded-5" type="submit">
+                                    <i class="fa-solid fa-arrow-right-from-bracket me-1" aria-hidden="true"></i>Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <footer th:fragment="footer" class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <a class="footer-brand" th:href="@{/}">Alivio</a>
+                    <p class="footer-description">Atención domiciliaria cercana y coordinada, con cuidado humano para
+                        adultos mayores y sus familias.</p>
+                </div>
+                <nav class="footer-column" aria-label="Enlaces del pie de página">
+                    <h2 class="footer-heading">Explora Alivio</h2>
+                    <ul class="footer-links">
+                        <li><a th:href="@{/servicios}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>Servicios</a></li>
+                        <li><a th:href="@{/postular}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>Trabaja con Alivio</a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/solicitudes}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>Administración</a></li>
+                    </ul>
+                </nav>
+                <div class="footer-column">
+                    <h2 class="footer-heading">¿Necesitas atención?</h2>
+                    <div class="footer-contact-list">
+                        <div class="footer-contact-item">
+                            <i class="fa-solid fa-house-medical" aria-hidden="true"></i>
+                            <div><strong>Cuidado en casa</strong><span>Coordinamos la atención según las necesidades de
+                                    tu familia.</span></div>
+                        </div>
+                        <div class="footer-contact-item">
+                            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+                            <div><strong>Solicitud de atención</strong><span>Cuéntanos qué servicio necesitas y nuestro
+                                    equipo revisará tu solicitud.</span></div>
+                        </div>
+                    </div>
+                    <a class="footer-action" th:href="@{/servicios}">Conocer servicios
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Alivio. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

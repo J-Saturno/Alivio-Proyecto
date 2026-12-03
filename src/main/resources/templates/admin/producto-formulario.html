@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${accion == 'nuevo'} ? 'Agregar producto | Alivio' : 'Editar producto | Alivio'">Producto | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+<body class="admin-layout">
+  <main class="container py-5 admin-page admin-form-page">
+    <nav aria-label="Administración" class="admin-nav d-flex flex-wrap align-items-center gap-3 mb-4">
+      <a th:href="@{/admin/productos}">Volver a productos</a>
+      <form th:replace="~{admin/fragments :: logoutButton}"></form>
+    </nav>
+    <header class="admin-page-heading mb-4">
+      <div>
+        <p class="eyebrow">Administración · Productos</p>
+        <h1 th:text="${accion == 'nuevo'} ? 'Agregar producto' : 'Editar producto'">Agregar producto</h1>
+        <p>Registra la información del producto para mantener actualizado el inventario.</p>
+      </div>
+    </header>
+    <section class="admin-panel admin-product-form-panel">
+      <form th:action="${accion == 'nuevo'} ? @{/admin/productos} : @{/admin/productos/{codigo}(codigo=${codigo})}"
+        th:object="${productoForm}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert" data-validation-summary>
+          Revisa los campos señalados antes de guardar el producto.
+        </div>
+        <div th:if="${accion == 'editar'}" class="mb-4">
+          <label for="codigo" class="form-label">Código</label>
+          <input id="codigo" class="form-control" th:value="${producto.codigo}" readonly>
+        </div>
+        <div class="mb-4">
+          <label for="nombre" class="form-label">Nombre del producto</label>
+          <input id="nombre" class="form-control" th:field="*{nombre}" maxlength="100" required
+            th:errorclass="is-invalid" aria-describedby="nombreError">
+          <div id="nombreError" class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+        <div class="mb-4">
+          <label for="descripcion" class="form-label">Descripción</label>
+          <textarea id="descripcion" class="form-control" th:field="*{descripcion}" maxlength="1000"
+            rows="3" th:errorclass="is-invalid" aria-describedby="descripcionError"></textarea>
+          <div id="descripcionError" class="invalid-feedback" th:errors="*{descripcion}"></div>
+        </div>
+        <div class="mb-4">
+          <label for="categoria" class="form-label">Categoría</label>
+          <select id="categoria" class="form-select" th:field="*{categoria}" required
+            th:errorclass="is-invalid" aria-describedby="categoriaError">
+            <option value="">Selecciona una categoría</option>
+            <option th:each="categoria : ${categoriasProducto}" th:value="${categoria}"
+              th:text="${categoria.etiqueta}"></option>
+          </select>
+          <div id="categoriaError" class="invalid-feedback" th:errors="*{categoria}"></div>
+        </div>
+        <div class="mb-4">
+          <label for="imagenUrl" class="form-label">URL de la imagen</label>
+          <input id="imagenUrl" class="form-control" type="url" th:field="*{imagenUrl}" maxlength="500" required
+            pattern="[hH][tT][tT][pP][sS]?://[^\s]+"
+            placeholder="https://ejemplo.com/imagen.jpg" th:errorclass="is-invalid"
+            aria-describedby="imagenUrlError">
+          <div id="imagenUrlError" class="invalid-feedback" th:errors="*{imagenUrl}"></div>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label for="precio" class="form-label">Precio (S/)</label>
+            <input id="precio" class="form-control" type="number" th:field="*{precio}" min="0.01" max="99999999.99" step="0.01"
+              required th:errorclass="is-invalid" aria-describedby="precioError">
+            <div id="precioError" class="invalid-feedback" th:errors="*{precio}"></div>
+          </div>
+          <div class="col-md-6">
+            <label for="stock" class="form-label">Stock</label>
+            <input id="stock" class="form-control" type="number" th:field="*{stock}" min="0" max="999999"
+              step="1" required th:errorclass="is-invalid" aria-describedby="stockError">
+            <div id="stockError" class="invalid-feedback" th:errors="*{stock}"></div>
+          </div>
+          <div class="col-md-6">
+            <label for="fechaVencimiento" class="form-label">Fecha de vencimiento</label>
+            <input id="fechaVencimiento" class="form-control" type="date" th:field="*{fechaVencimiento}">
+            <div class="form-text">Opcional; déjala vacía si no aplica.</div>
+          </div>
+        </div>
+        <p class="form-text mt-3">El estado se calcula automáticamente: agotado (0), bajo (1–10) o disponible (más de 10).</p>
+        <div class="admin-form-actions">
+          <a class="btn btn-outline-secondary" th:href="@{/admin/productos}">Cancelar</a>
+          <button class="btn btn-alivio" type="submit"
+            th:text="${accion == 'nuevo'} ? 'Guardar producto' : 'Guardar cambios'">Guardar producto</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+</body>
+</html>

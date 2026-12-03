@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Alivio coordina cuidado domiciliario con atención humana.">
+  <title>Alivio | Cuidado que llega a casa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio-web2.css}">
+  <link rel="stylesheet" th:href="@{/css/alivio-web2-header.css}">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+
+<body>
+  <header th:replace="~{fragments/layout :: navbar}"></header>
+  <main>
+    <section class="hero-fondo alivio-home-hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-7 py-5">
+            <span class="fw-bold px-4 py-2 rounded-5 text-uppercase hero-etiqueta">Cuidado profesional a domicilio</span>
+            <h1 id="hero-title" class="display-4 lh-sm fw-bold mt-4 alivio-home-title">Cuidar a quien quieres empieza
+              con una conversación</h1>
+            <p class="lead mt-3 lh-lg hero-description">Brindamos servicios de cuidado, acompañamiento y bienestar
+              pensados para brindar apoyo personalizado y hacer de cada día una experiencia más cómoda y tranquila.</p>
+            <div class="mt-5 d-flex flex-wrap gap-3 alivio-hero-actions">
+              <a class="btn btn-lg fw-bold text-light btn-alivio py-2 px-5 rounded-5"
+                th:href="${usuarioCuenta ? '#modalSolicitud' : '/cuenta/ingresar?continuar=solicitud'}"
+                th:attr="data-bs-toggle=${usuarioCuenta ? 'modal' : null},data-bs-target=${usuarioCuenta ? '#modalSolicitud' : null}">Solicitar atención</a>
+              <a th:href="@{/servicios}" class="btn btn-outline-alivio btn-lg py-2 px-5 fw-bold rounded-5">Ver servicios</a>
+            </div>
+          </div>
+          <img class="hero-image d-none" th:src="@{/img/portada.png}"
+            alt="Profesional acompañando a una persona en su hogar">
+        </div>
+      </div>
+    </section>
+    <section id="servicios" class="alivio-services">
+      <div class="container-fluid p-0">
+        <article class="card border-0 rounded-0 overflow-hidden alivio-service-row">
+          <div class="row g-0 align-items-center">
+            <div class="col-md-6">
+              <img class="img-fluid w-100 img-seccion d-block" th:src="@{/img/servicios/cuidado.jpg}"
+                alt="Cuidadora acompañando a una persona adulta mayor en casa">
+            </div>
+            <div class="col-md-6">
+              <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-5 px-4">
+                <div class="caja-texto">
+                  <span class="px-4 py-2 fw-medium rounded-5 text-uppercase hero-etiqueta d-inline-block mb-3">Cuidado
+                    domiciliario</span>
+                  <h3 class="card-title fw-bold titulo-servicio text-dark">Cuidado y Acompañamiento</h3>
+                  <p class="card-text lh-lg mb-4">Mantener la tranquilidad del hogar es posible con el apoyo adecuado. Brindamos una asistencia humana y respetuosa pensada para proteger la independencia de tu familiar.</p>
+                  <a class="fw-semibold btn-salud rounded-pill mt-2"
+                    th:href="@{/servicios(categoria='CUIDADO_DOMICILIARIO')}">Ver servicios <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card border-0 rounded-0 overflow-hidden alivio-service-row">
+          <div class="row g-0 align-items-center">
+            <div class="col-md-6 order-2 order-md-1">
+              <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-5 px-4">
+                <div class="caja-texto">
+                  <span class="px-4 py-2 fw-medium rounded-5 text-uppercase hero-etiqueta d-inline-block mb-3">Atención
+                    médica</span>
+                  <h3 class="card-title fw-bold titulo-servicio text-dark">Enfermería a Domicilio</h3>
+                  <p class="card-text lh-lg mb-4">Recibe el rigor y la precisión de la atención hospitalaria sin salir de tu entorno más cómodo. Un equipo profesional capacitado se encarga del seguimiento clínico.</p>
+                  <a class="fw-semibold btn-salud rounded-pill mt-2"
+                    th:href="@{/servicios(categoria='ENFERMERIA_DOMICILIO')}">Ver servicios <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 order-1 order-md-2">
+              <img class="img-fluid w-100 img-seccion d-block"
+                th:src="@{/img/servicios/enfermeria.jpg}"
+                alt="Profesional de enfermería atendiendo a una persona adulta mayor en su hogar">
+            </div>
+          </div>
+        </article>
+        <article class="card border-0 rounded-0 overflow-hidden alivio-service-row">
+          <div class="row g-0 align-items-center">
+            <div class="col-md-6">
+              <img class="img-fluid w-100 img-seccion d-block"
+                th:src="@{/img/servicios/rehabilitacion.webp}"
+                alt="Acompañamiento a una persona adulta mayor durante su recuperación">
+            </div>
+            <div class="col-md-6">
+              <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-5 px-4">
+                <div class="caja-texto">
+                  <span class="px-4 py-2 fw-medium rounded-5 text-uppercase hero-etiqueta d-inline-block mb-3">Recuperación</span>
+                  <h3 class="card-title fw-bold titulo-servicio text-dark">Rehabilitación y Fisioterapia</h3>
+                  <p class="card-text lh-lg mb-4">Cada paso cuenta en el camino hacia la independencia. Diseñamos procesos de recuperación física, respiratoria y cognitiva enfocados en devolver la fuerza.</p>
+                  <a class="fw-semibold btn-salud rounded-pill mt-2"
+                    th:href="@{/servicios(categoria='ENFERMERIA_DOMICILIO')}">Ver servicios <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card border-0 rounded-0 overflow-hidden alivio-service-row">
+          <div class="row g-0 align-items-center">
+            <div class="col-md-6 order-2 order-md-1">
+              <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-5 px-4">
+                <div class="caja-texto">
+                  <span class="px-4 py-2 fw-medium rounded-5 text-uppercase hero-etiqueta d-inline-block mb-3">Bienestar Integral</span>
+                  <h3 class="card-title fw-bold titulo-servicio text-dark">Podología y Nutrición</h3>
+                  <p class="card-text lh-lg mb-4">El bienestar integral se construye desde la prevención y los detalles diarios. Ofrecemos atenciones clave en salud física y alimentación adaptada.</p>
+                  <a class="fw-semibold btn-salud rounded-pill mt-2"
+                    th:href="@{/servicios(categoria='CUIDADO_DOMICILIARIO')}">Ver servicios <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 order-1 order-md-2">
+              <img class="img-fluid w-100 img-seccion d-block"
+                th:src="@{/img/servicios/nutricion.jpg}"
+                alt="Acompañamiento de una cuidadora a una persona adulta mayor en casa">
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="trust-strip" aria-label="Compromisos de Alivio">
+      <div class="container">
+        <div class="trust-grid">
+          <article class="trust-card">
+            <i class="fa-solid fa-hand-holding-heart trust-icon" aria-hidden="true"></i>
+            <strong>Servicios de cuidado</strong>
+            <span>Apoyo profesional según las necesidades de cada persona.</span>
+          </article>
+          <article class="trust-card">
+            <i class="fa-solid fa-heart-pulse trust-icon" aria-hidden="true"></i>
+            <strong>Bienestar familiar</strong>
+            <span>Cuidado cercano para dar tranquilidad a quienes acompañan.</span>
+          </article>
+          <article class="trust-card">
+            <i class="fa-solid fa-user-nurse trust-icon" aria-hidden="true"></i>
+            <strong>Personal identificado</strong>
+            <span>Enfermeras y técnicas identificadas para tu confianza.</span>
+          </article>
+          <article class="trust-card">
+            <i class="fa-solid fa-house-chimney-medical trust-icon" aria-hidden="true"></i>
+            <strong>Atención en casa</strong>
+            <span>Cuidado coordinado en un entorno familiar y cómodo.</span>
+          </article>
+          <article class="trust-card">
+            <i class="fa-solid fa-comments trust-icon" aria-hidden="true"></i>
+            <strong>Seguimiento cercano</strong>
+            <span>Acompañamos cada solicitud de atención.</span>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="categorias-cuidado" class="care-categories section-padding" aria-labelledby="category-title">
+      <div class="container">
+        <div class="categories-header">
+          <div class="categories-header-copy">
+            <h2 id="category-title" class="category-kicker hero-etiqueta rounded-5">Categorías principales</h2>
+            <p class="categories-intro">Encuentra apoyo para el cuidado, la autonomía y el bienestar en el hogar.</p>
+          </div>
+          <a class="btn btn-outline-alivio categories-link" th:href="@{/servicios}">Ver todos los servicios</a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-4 categories-grid">
+          <div class="col">
+            <article id="categoria-movilidad" class="category-card h-100">
+              <img class="category-image" th:src="@{/img/categorias/movilidad.png}"
+                alt="Andadores y sillas de ruedas para facilitar la movilidad">
+              <div class="category-card-body">
+                <span class="category-badge">Movilidad</span>
+                <h3>Desplazamiento seguro</h3>
+                <p>Apoyo para facilitar la movilidad y fomentar la autonomía de la persona en el hogar.</p>
+                <a class="category-action text-decoration-none"
+                  th:href="@{/productos(categoria='MOVILIDAD')}">Explorar <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article id="categoria-bienestar" class="category-card h-100">
+              <img class="category-image" th:src="@{/img/categorias/bienestar.png}"
+                alt="Cama clínica y accesorios de descanso">
+              <div class="category-card-body">
+                <span class="category-badge">Bienestar</span>
+                <h3>Descanso y confort en casa</h3>
+                <p>Acompañamiento para mantener la comodidad y el cuidado durante la recuperación.</p>
+                <a class="category-action text-decoration-none"
+                  th:href="@{/productos(categoria='BIENESTAR')}">Explorar <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article id="categoria-salud" class="category-card h-100">
+              <img class="category-image" th:src="@{/img/categorias/salud.png}"
+                alt="Dispositivos para el monitoreo de la salud en casa">
+              <div class="category-card-body">
+                <span class="category-badge">Salud</span>
+                <h3>Monitoreo y salud en casa</h3>
+                <p>Atención profesional y seguimiento de los tratamientos previamente indicados.</p>
+                <a class="category-action text-decoration-none"
+                  th:href="@{/productos(categoria='SALUD')}">Explorar <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article id="categoria-proteccion" class="category-card h-100">
+              <img class="category-image" th:src="@{/img/categorias/proteccion.png}"
+                alt="Elementos de seguridad para prevenir caídas en el hogar">
+              <div class="category-card-body">
+                <span class="category-badge">Protección</span>
+                <h3>Prevención de caídas</h3>
+                <p>Apoyo para reducir riesgos y favorecer un entorno más seguro para la familia.</p>
+                <a class="category-action text-decoration-none"
+                  th:href="@{/productos(categoria='PROTECCION')}">Explorar <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          </div>
+          <div class="col">
+            <article id="categoria-aseo" class="category-card h-100">
+              <img class="category-image" th:src="@{/img/categorias/aseo.png}"
+                alt="Artículos para el cuidado y la higiene personal diaria">
+              <div class="category-card-body">
+                <span class="category-badge">Aseo diario</span>
+                <h3>Cuidado e higiene personal</h3>
+                <p>Apoyo respetuoso en las rutinas cotidianas de higiene y bienestar personal.</p>
+                <a class="category-action text-decoration-none"
+                  th:href="@{/productos(categoria='ASEO_DIARIO')}">Explorar <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div class="modal fade" id="modalSolicitud" tabindex="-1" aria-labelledby="tituloModalSolicitud" aria-hidden="true"
+    th:if="${usuarioCuenta}"
+    th:attr="data-error-step=${pasoErrorSolicitud},data-open-on-load=${abrirSolicitud}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1" id="wizardStep">Paso 1 de 2</p>
+            <h2 class="modal-title h4" id="tituloModalSolicitud">Solicitar atención</h2>
+          </div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="formSolicitud" th:action="@{/solicitudes}" method="post" th:object="${formAnterior}" novalidate>
+          <div class="modal-body">
+            <div class="alert alert-danger" id="errorSolicitud" role="alert" aria-live="polite"
+              th:if="${errorSolicitud}" th:text="${errorSolicitud}"></div>
+            <p class="form-help">Solo pedimos los datos necesarios para contactarte y coordinar la atención.</p>
+            <div data-wizard-panel>
+              <h3 class="h6 section-label">Contacto y necesidad</h3>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="nombreContacto">Nombre del contacto</label><input
+                    class="form-control" id="nombreContacto" th:field="*{nombreContacto}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('nombreContacto')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('nombreContacto') ? 'contactoError' : null}"
+                    autocomplete="name" maxlength="100" required>
+                  <div class="invalid-feedback d-block" id="contactoError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('nombreContacto')}"
+                    th:text="${erroresSolicitud['nombreContacto']}"></div>
+                </div>
+                <div class="col-md-6"><label class="form-label" for="telefonoContacto">Teléfono celular</label><input
+                    class="form-control" id="telefonoContacto" th:field="*{telefonoContacto}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('telefonoContacto')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('telefonoContacto') ? 'telefonoAyuda telefonoError' : 'telefonoAyuda'}"
+                    type="tel" inputmode="numeric" autocomplete="tel" pattern="[9][0-9]{8}" maxlength="9" required>
+                  <div class="form-text" id="telefonoAyuda">Nueve dígitos; empieza con 9.</div>
+                  <div class="invalid-feedback d-block" id="telefonoError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('telefonoContacto')}"
+                    th:text="${erroresSolicitud['telefonoContacto']}"></div>
+                </div>
+                <div class="col-md-8"><label class="form-label" for="nombrePaciente">Nombre del paciente</label><input
+                    class="form-control" id="nombrePaciente" th:field="*{nombrePaciente}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('nombrePaciente')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('nombrePaciente') ? 'pacienteError' : null}"
+                    maxlength="100" required>
+                  <div class="invalid-feedback d-block" id="pacienteError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('nombrePaciente')}"
+                    th:text="${erroresSolicitud['nombrePaciente']}"></div>
+                </div>
+                <div class="col-md-4"><label class="form-label" for="edadPaciente">Edad <span
+                      class="optional">(opcional)</span></label><input class="form-control" id="edadPaciente"
+                    name="edadPaciente"
+                    th:type="${valoresRechazados != null and valoresRechazados.containsKey('edadPaciente')} ? 'text' : 'number'"
+                    th:value="${valoresRechazados != null and valoresRechazados.containsKey('edadPaciente')} ? ${valoresRechazados['edadPaciente']} : ${formAnterior.edadPaciente}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('edadPaciente')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('edadPaciente') ? 'edadError' : null}"
+                    inputmode="numeric" min="0" max="120" pattern="([0-9]|[1-9][0-9]|1[01][0-9]|120)">
+                  <div class="invalid-feedback d-block" id="edadError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('edadPaciente')}"
+                    th:text="${erroresSolicitud['edadPaciente']}"></div>
+                </div>
+                <div class="col-12"><label class="form-label" for="tipoServicio">Servicio</label><select
+                    class="form-select" id="tipoServicio" name="tipoServicio"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('tipoServicio')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('tipoServicio') ? 'servicioError' : null}"
+                    required>
+                    <option value=""
+                      th:selected="${formAnterior.tipoServicio == null and (valoresRechazados == null or !valoresRechazados.containsKey('tipoServicio'))}">
+                      Selecciona un servicio</option>
+                    <option th:if="${valoresRechazados != null and valoresRechazados.containsKey('tipoServicio')}"
+                      th:value="${valoresRechazados['tipoServicio']}" th:text="${valoresRechazados['tipoServicio']}"
+                      selected="selected"></option>
+                    <option th:each="servicio : ${tiposServicio}" th:value="${servicio}"
+                      th:text="${etiquetasServicio.get(servicio)}"
+                      th:selected="${formAnterior.tipoServicio == servicio}"></option>
+                  </select>
+                  <div class="invalid-feedback d-block" id="servicioError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('tipoServicio')}"
+                    th:text="${erroresSolicitud['tipoServicio']}"></div>
+                </div>
+              </div>
+            </div>
+            <div data-wizard-panel hidden>
+              <h3 class="h6 section-label">Coordinación</h3>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="distrito">Distrito</label><input
+                    class="form-control" id="distrito" th:field="*{distrito}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('distrito')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('distrito') ? 'distritoError' : null}"
+                    maxlength="80" required>
+                  <div class="invalid-feedback d-block" id="distritoError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('distrito')}"
+                    th:text="${erroresSolicitud['distrito']}"></div>
+                </div>
+                <div class="col-md-6"><label class="form-label" for="fechaRequerida">Fecha requerida</label><input
+                    class="form-control" id="fechaRequerida" name="fechaRequerida"
+                    th:type="${valoresRechazados != null and valoresRechazados.containsKey('fechaRequerida')} ? 'text' : 'date'"
+                    th:value="${valoresRechazados != null and valoresRechazados.containsKey('fechaRequerida')} ? ${valoresRechazados['fechaRequerida']} : ${formAnterior.fechaRequerida}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('fechaRequerida')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('fechaRequerida') ? 'fechaAyuda fechaError' : 'fechaAyuda'}"
+                    pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" placeholder="AAAA-MM-DD" required>
+                  <div class="form-text" id="fechaAyuda">Hoy o una fecha posterior.</div>
+                  <div class="invalid-feedback d-block" id="fechaError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('fechaRequerida')}"
+                    th:text="${erroresSolicitud['fechaRequerida']}"></div>
+                </div>
+                <div class="col-12"><label class="form-label" for="turno">Turno o rango horario</label><select
+                    class="form-select" id="turno" name="turno"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('turno')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('turno') ? 'turnoError' : null}"
+                    required>
+                    <option value=""
+                      th:selected="${formAnterior.turno == null and (valoresRechazados == null or !valoresRechazados.containsKey('turno'))}">
+                      Selecciona un turno</option>
+                    <option th:if="${valoresRechazados != null and valoresRechazados.containsKey('turno')}"
+                      th:value="${valoresRechazados['turno']}" th:text="${valoresRechazados['turno']}"
+                      selected="selected"></option>
+                    <option th:each="opcion : ${turnos}" th:value="${opcion}" th:text="${etiquetasTurno.get(opcion)}"
+                      th:selected="${formAnterior.turno == opcion}"></option>
+                  </select>
+                  <div class="invalid-feedback d-block" id="turnoError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('turno')}"
+                    th:text="${erroresSolicitud['turno']}"></div>
+                </div>
+                <div class="col-12"><label class="form-label" for="descripcion">Describe brevemente la
+                    necesidad</label><textarea class="form-control" id="descripcion" th:field="*{descripcion}"
+                    th:attr="aria-invalid=${erroresSolicitud != null and erroresSolicitud.containsKey('descripcion')},aria-describedby=${erroresSolicitud != null and erroresSolicitud.containsKey('descripcion') ? 'descripcionAyuda descripcionError' : 'descripcionAyuda'}"
+                    rows="3" maxlength="500" required></textarea>
+                  <div class="form-text" id="descripcionAyuda">No incluyas diagnósticos, documentos ni historia clínica.
+                  </div>
+                  <div class="invalid-feedback d-block" id="descripcionError"
+                    th:if="${erroresSolicitud != null and erroresSolicitud.containsKey('descripcion')}"
+                    th:text="${erroresSolicitud['descripcion']}"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-outline-secondary" id="wizardBack" type="button"
+              hidden>Volver</button><button class="btn btn-alivio" id="wizardNext"
+              type="button">Continuar</button><button class="btn btn-alivio" id="wizardSubmit" type="submit"
+              hidden>Registrar solicitud</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-labelledby="tituloConfirmacion" aria-hidden="true"
+    th:if="${solicitudCreada}">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h4" id="tituloConfirmacion">Solicitud recibida</h2><button type="button"
+            class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Gracias por confiar en Alivio. Nos comunicaremos contigo para evaluar y coordinar la atención.</p>
+          <p>Tu código es <strong th:text="${solicitudCreada}"></strong>.</p>
+          <p th:if="${enlaceSeguimiento}"><a th:href="@{${enlaceSeguimiento}}" referrerpolicy="no-referrer">Abrir seguimiento privado</a></p>
+          <p th:if="${seguimientoEnCuenta}">
+            <a th:href="@{/paciente/seguimiento/{codigo}(codigo=${solicitudCreada})}">Abrir seguimiento desde Mi cuidado</a>
+          </p>
+          <p th:if="${enlaceSeguimiento}" class="form-text">Guarda el enlace para consultar los estados durante 30 días. Compártelo solo con las personas que acompañan esta solicitud.</p>
+          <p th:if="${enlaceSeguimiento}" class="form-text">Si iniciaste sesión, también aparecerá en Mi cuidado. Si no, inicia sesión y pega este enlace en la sección de seguimiento de tu cuenta.</p>
+        </div>
+        <div class="modal-footer"><button class="btn btn-alivio" type="button"
+            data-bs-dismiss="modal">Entendido</button></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/solicitud-wizard.js}"></script>
+  <script th:src="@{/js/telefono-pegado.js}"></script>
+</body>
+
+</html>

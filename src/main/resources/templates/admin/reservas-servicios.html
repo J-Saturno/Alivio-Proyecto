@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservas de servicios | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+<body class="admin-layout">
+  <main class="container py-5 admin-page">
+    <nav aria-label="Administración" class="admin-nav d-flex flex-wrap align-items-center gap-3 mb-4">
+      <a th:href="@{/}">Inicio</a>
+      <a th:href="@{/admin/solicitudes}">Solicitudes</a>
+      <a th:href="@{/admin/pedidos}">Pedidos</a>
+      <a th:href="@{/admin/alquileres}">Alquileres</a>
+      <a th:href="@{/admin/servicios}" aria-current="page">Servicios</a>
+      <a th:href="@{/admin/profesionales}">Profesionales</a>
+      <a th:href="@{/admin/postulaciones}">Postulaciones</a>
+      <a th:href="@{/admin/productos}">Productos</a>
+      <form th:replace="~{admin/fragments :: logoutButton}"></form>
+    </nav>
+    <header class="admin-page-heading mb-4">
+      <div>
+        <p class="eyebrow">Administración</p>
+        <h1>Reservas de servicios</h1>
+        <p>Consulta las reservas enviadas desde el catálogo y revisa sus datos para coordinar la atención.</p>
+      </div>
+    </header>
+    <div th:if="${mensaje}" class="alert alert-success" role="status" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+    <div class="admin-panel admin-table-panel">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle admin-table">
+          <caption class="visually-hidden">Reservas de servicios registradas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Servicio solicitado</th>
+              <th scope="col">Contacto</th>
+              <th scope="col">Lugar y fecha</th>
+              <th scope="col">Turno</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(reservas)}">
+              <td colspan="7">Todavía no hay reservas de servicios.</td>
+            </tr>
+            <tr th:each="reserva : ${reservas}"
+              th:attr="data-codigo=${reserva.codigo},data-servicio=${reserva.servicioSolicitado},data-contacto=${reserva.nombreContacto},data-telefono=${reserva.telefonoContacto},data-paciente=${reserva.nombrePaciente},data-edad=${reserva.edadPaciente},data-tipo=${reserva.tipoServicio},data-distrito=${reserva.distrito},data-fecha=${#temporals.format(reserva.fechaRequerida, 'yyyy-MM-dd')},data-turno=${reserva.turno},data-descripcion=${reserva.descripcion},data-estado=${reserva.estado}">
+              <td>
+                <span class="admin-table-code" th:text="${reserva.codigo}">SOL-001</span>
+              </td>
+              <td>
+                <span th:text="${reserva.servicioSolicitado}">Servicio</span>
+              </td>
+              <td>
+                <span th:text="${reserva.nombreContacto}">Contacto</span>
+                <div><a class="admin-contact-phone" th:href="${'tel:' + reserva.telefonoContacto}"
+                  th:text="${reserva.telefonoContacto}">900000000</a></div>
+              </td>
+              <td>
+                <span th:text="${reserva.distrito}">Distrito</span>
+                <div class="small text-secondary"
+                  th:text="${#temporals.format(reserva.fechaRequerida, 'dd/MM/yyyy')}">Fecha de inicio</div>
+              </td>
+              <td th:text="${reserva.turno.name() == 'DOCE_HORAS' ? 'Día (7:00 am - 7:00 pm)' : (reserva.turno.name() == 'NOCHE' ? 'Noche (7:00 pm - 7:00 am)' : reserva.turno)}">
+                Día
+              </td>
+              <td><span class="badge"
+                th:classappend="${reserva.estado.name() == 'PENDIENTE'} ? 'badge-pending' : 'text-bg-warning'"
+                th:text="${reserva.estado}">PENDIENTE</span></td>
+              <td>
+                <div class="admin-row-actions">
+                  <div class="admin-row-action-buttons">
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal"
+                      data-bs-target="#modalVerReservaServicio">Ver</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal"
+                      data-bs-target="#modalEditarReservaServicio"
+                      th:if="${reserva.estado.name() == 'PENDIENTE' or reserva.estado.name() == 'EN_EVALUACION'}">Editar</button>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+                      data-bs-target="#modalConfirmarEliminacion"
+                      th:if="${reserva.estado.name() == 'PENDIENTE' or reserva.estado.name() == 'CANCELADA'}"
+                      th:attr="data-delete-action=@{/admin/servicios/{codigo}/eliminar(codigo=${reserva.codigo})},data-delete-title=${'Eliminar reserva ' + reserva.codigo},data-delete-detail=${'Se eliminará la reserva de ' + reserva.nombreContacto + ' para ' + reserva.servicioSolicitado + '.'}">Eliminar</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <div class="modal fade" id="modalVerReservaServicio" tabindex="-1"
+    aria-labelledby="tituloModalVerReservaServicio" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div><p class="eyebrow mb-1" data-service-view-code></p>
+            <h2 class="modal-title h4" id="tituloModalVerReservaServicio">Detalle de reserva</h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-5">Servicio</dt><dd class="col-sm-7" data-service-view-service></dd>
+            <dt class="col-sm-5">Paciente</dt><dd class="col-sm-7" data-service-view-patient></dd>
+            <dt class="col-sm-5">Edad</dt><dd class="col-sm-7" data-service-view-age></dd>
+            <dt class="col-sm-5">Contacto</dt><dd class="col-sm-7" data-service-view-contact></dd>
+            <dt class="col-sm-5">Teléfono</dt><dd class="col-sm-7"><a class="admin-contact-phone" data-service-view-phone></a></dd>
+            <dt class="col-sm-5">Distrito</dt><dd class="col-sm-7" data-service-view-district></dd>
+            <dt class="col-sm-5">Fecha</dt><dd class="col-sm-7" data-service-view-date></dd>
+            <dt class="col-sm-5">Turno</dt><dd class="col-sm-7" data-service-view-turn></dd>
+            <dt class="col-sm-5">Estado</dt><dd class="col-sm-7" data-service-view-status></dd>
+            <dt class="col-sm-5">Frecuencia y observaciones</dt>
+            <dd class="col-sm-7 text-break" style="white-space: pre-wrap" data-service-view-description></dd>
+          </dl>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalEditarReservaServicio" tabindex="-1"
+    aria-labelledby="tituloModalEditarReservaServicio" aria-hidden="true"
+    th:attr="data-error-modal=${mostrarModalEdicion ? 'true' : null}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div><p class="eyebrow mb-1" data-service-edit-code></p>
+            <h2 class="modal-title h4" id="tituloModalEditarReservaServicio">Editar reserva de servicio</h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form method="post" data-service-edit-form
+          th:action="${codigoEdicion != null} ? @{/admin/servicios/{codigo}/editar(codigo=${codigoEdicion})} : @{/admin/servicios}"
+          th:object="${solicitudForm}" novalidate>
+          <div class="modal-body">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert">
+              <p class="mb-1">Revisa los campos señalados antes de guardar los cambios.</p>
+              <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label" for="editarContactoReserva">Nombre de contacto</label>
+                <input class="form-control" id="editarContactoReserva" th:field="*{nombreContacto}" maxlength="100"
+                  th:errorclass="is-invalid" aria-describedby="editarContactoReservaError" required>
+                <div id="editarContactoReservaError" class="invalid-feedback" th:errors="*{nombreContacto}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarTelefonoReserva">Celular</label>
+                <input class="form-control" id="editarTelefonoReserva" th:field="*{telefonoContacto}" type="tel"
+                  inputmode="numeric" pattern="9[0-9]{8}" maxlength="9" th:errorclass="is-invalid"
+                  aria-describedby="editarTelefonoReservaError" required>
+                <div id="editarTelefonoReservaError" class="invalid-feedback" th:errors="*{telefonoContacto}"></div></div>
+              <div class="col-md-8"><label class="form-label" for="editarPacienteReserva">Paciente</label>
+                <input class="form-control" id="editarPacienteReserva" th:field="*{nombrePaciente}" maxlength="100"
+                  th:errorclass="is-invalid" aria-describedby="editarPacienteReservaError" required>
+                <div id="editarPacienteReservaError" class="invalid-feedback" th:errors="*{nombrePaciente}"></div></div>
+              <div class="col-md-4"><label class="form-label" for="editarEdadReserva">Edad (opcional)</label>
+                <input class="form-control" id="editarEdadReserva" th:field="*{edadPaciente}" type="number" min="0" max="120"
+                  th:errorclass="is-invalid" aria-describedby="editarEdadReservaError">
+                <div id="editarEdadReservaError" class="invalid-feedback" th:errors="*{edadPaciente}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarTipoReserva">Tipo de servicio</label>
+                <select class="form-select" id="editarTipoReserva" th:field="*{tipoServicio}"
+                  th:errorclass="is-invalid" aria-describedby="editarTipoReservaError" required>
+                  <option value="">Selecciona un servicio</option>
+                  <option th:each="tipo : ${tiposServicio}" th:value="${tipo}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(tipo, '_', ' ')))}"></option>
+                </select><div id="editarTipoReservaError" class="invalid-feedback" th:errors="*{tipoServicio}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarDistritoReserva">Distrito</label>
+                <input class="form-control" id="editarDistritoReserva" th:field="*{distrito}" maxlength="80"
+                  th:errorclass="is-invalid" aria-describedby="editarDistritoReservaError" required>
+                <div id="editarDistritoReservaError" class="invalid-feedback" th:errors="*{distrito}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarFechaReserva">Fecha solicitada</label>
+                <input class="form-control" id="editarFechaReserva" th:field="*{fechaRequerida}" type="date"
+                  th:errorclass="is-invalid" aria-describedby="editarFechaReservaError" required>
+                <div id="editarFechaReservaError" class="invalid-feedback" th:errors="*{fechaRequerida}"></div></div>
+              <div class="col-md-6"><label class="form-label" for="editarTurnoReserva">Turno</label>
+                <select class="form-select" id="editarTurnoReserva" th:field="*{turno}"
+                  th:errorclass="is-invalid" aria-describedby="editarTurnoReservaError" required>
+                  <option value="">Selecciona un turno</option>
+                  <option th:each="turno : ${turnos}" th:value="${turno}"
+                    th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(turno, '_', ' ')))}"></option>
+                </select><div id="editarTurnoReservaError" class="invalid-feedback" th:errors="*{turno}"></div></div>
+              <div class="col-12"><label class="form-label" for="editarDescripcionReserva">Frecuencia y observaciones</label>
+                <textarea class="form-control" id="editarDescripcionReserva" th:field="*{descripcion}" rows="4"
+                  maxlength="500" th:errorclass="is-invalid" aria-describedby="editarDescripcionReservaError" required></textarea>
+                <div id="editarDescripcionReservaError" class="invalid-feedback" th:errors="*{descripcion}"></div></div>
+            </div>
+            <p class="form-text mt-3 mb-0">La frecuencia y las observaciones originales se conservan en este campo para que puedas revisarlas y actualizarlas.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-alivio">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{admin/fragments :: confirmDeleteModal}"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/admin.js}" defer></script>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+</body>
+</html>

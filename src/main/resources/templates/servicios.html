@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conoce los servicios de cuidado y bienestar que Alivio brinda en casa.">
+  <meta name="_csrf" th:content="${_csrf == null ? '' : _csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf == null ? '' : _csrf.headerName}">
+  <title>Servicios | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio-web2-header.css}">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+
+<body>
+  <header th:replace="~{fragments/layout :: navbar}"></header>
+  <main class="service-catalog">
+    <section class="service-catalog-section section-padding" aria-labelledby="service-catalog-title">
+      <div class="container">
+        <div class="service-catalog-heading">
+          <p class="eyebrow">Cuidado profesional en casa</p>
+          <h1 id="service-catalog-title">Servicios para el bienestar de tu familia</h1>
+          <p>Encuentra el apoyo adecuado para cada etapa y necesidad.</p>
+        </div>
+
+        <form class="catalog-search" th:action="@{/servicios}" method="get" role="search">
+          <label class="visually-hidden" for="busquedaServicios">Buscar servicios</label>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="busquedaServicios" type="search" name="busqueda" th:value="${busqueda}"
+            placeholder="Buscar servicio por nombre o descripción...">
+          <input type="hidden" name="categoria" th:value="${categoriaSeleccionada}">
+          <button type="submit" class="visually-hidden">Buscar</button>
+        </form>
+
+        <nav class="catalog-filters service-catalog-filters" aria-label="Filtrar por tipo de servicio">
+          <a class="catalog-filter" th:classappend="${categoriaSeleccionada == ''} ? ' is-active' : ''"
+            th:href="@{/servicios(busqueda=${busqueda})}"
+            th:attr="aria-current=${categoriaSeleccionada == '' ? 'true' : null}">Todos</a>
+          <a class="catalog-filter" th:each="categoria : ${categoriasServicio}"
+            th:classappend="${categoriaSeleccionada == categoria.codigo} ? ' is-active' : ''"
+            th:href="@{/servicios(categoria=${categoria.codigo}, busqueda=${busqueda})}"
+            th:attr="aria-current=${categoriaSeleccionada == categoria.codigo ? 'true' : null}"
+            th:text="${categoria.etiqueta}">Cuidado Domiciliario</a>
+        </nav>
+
+        <p class="catalog-results" aria-live="polite">
+          <span th:text="${#lists.size(servicios)}">0</span>
+          <span th:text="${#lists.size(servicios) == 1 ? 'servicio encontrado' : 'servicios encontrados'}">servicios encontrados</span>
+        </p>
+
+        <div class="service-catalog-grid" th:if="${!#lists.isEmpty(servicios)}">
+          <article class="service-catalog-card" th:each="servicio : ${servicios}">
+            <div class="service-catalog-art"
+              th:classappend="' service-catalog-art--' + ${servicio.categoriaCodigo}"
+              aria-hidden="true">
+              <i class="catalog-product-icon service-catalog-icon"
+                th:classappend="' fa-solid ' + ${servicio.icono}"></i>
+            </div>
+            <div class="service-catalog-card-body">
+              <span class="service-catalog-badge" th:text="${servicio.categoria}">Cuidado Domiciliario</span>
+              <h2 th:text="${servicio.nombre}">Higiene y aseo personal integral</h2>
+              <p th:text="${servicio.descripcion}">Descripción del servicio.</p>
+              <button class="service-catalog-action" type="button" data-bs-toggle="modal"
+                data-bs-target="#serviceReservationModal"
+                th:attr="data-service-name=${servicio.nombre},data-service-description=${servicio.descripcion},data-category-label=${servicio.categoria}">
+                Me interesa
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div class="catalog-empty" th:if="${#lists.isEmpty(servicios)}">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <h2>No encontramos servicios</h2>
+          <p>Prueba con otras palabras o selecciona un tipo de servicio diferente.</p>
+          <a class="btn btn-outline-alivio rounded-pill px-4" th:href="@{/servicios}">Ver todos los servicios</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="serviceReservationModal" tabindex="-1"
+    aria-labelledby="serviceReservationTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable service-reservation-dialog">
+      <div class="modal-content catalog-modal service-reservation-modal">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title fs-5" id="serviceReservationTitle"></h2>
+            <span class="service-catalog-badge" id="serviceReservationCategory"></span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="reservationDetailsForm" novalidate>
+            <div class="alert alert-danger" id="reservationStepError" data-validation-summary
+              role="alert" hidden>Revisa los campos señalados.</div>
+            <section aria-labelledby="reservationDetailsTitle">
+              <h3 class="service-reservation-section-title" id="reservationDetailsTitle">Datos de la atención</h3>
+              <fieldset class="mb-3">
+                <legend class="form-label fs-6">Turno</legend>
+                <div class="service-shift-options">
+                  <label class="service-shift-option">
+                    <input type="radio" name="turno" value="DIA" checked required>
+                    <span><strong>Turno día</strong><br>7:00 am - 7:00 pm</span>
+                  </label>
+                  <label class="service-shift-option">
+                    <input type="radio" name="turno" value="NOCHE" required>
+                    <span><strong>Turno noche</strong><br>7:00 pm - 7:00 am</span>
+                  </label>
+                </div>
+              </fieldset>
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="reservationFrequency" class="form-label">Frecuencia</label>
+                  <select class="form-select" id="reservationFrequency" name="frecuencia" required
+                    aria-describedby="reservationFrequencyError">
+                    <option value="DIARIA">Todos los días</option>
+                    <option value="LUNES_A_VIERNES">De lunes a viernes</option>
+                    <option value="FINES_DE_SEMANA">Fines de semana</option>
+                    <option value="UNA_VEZ">Una vez</option>
+                  </select>
+                  <div class="invalid-feedback" id="reservationFrequencyError"
+                    data-validation-for="frecuencia" data-default-message="Selecciona una frecuencia."></div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="reservationDistrict" class="form-label">Distrito</label>
+                  <input class="form-control" id="reservationDistrict" name="distrito" maxlength="80"
+                    placeholder="Ejemplo: Ate" autocomplete="address-level2" required
+                    aria-describedby="reservationDistrictError">
+                  <div class="invalid-feedback" id="reservationDistrictError"
+                    data-validation-for="distrito" data-default-message="Indica un distrito válido."></div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="reservationDate" class="form-label">Inicio estimado</label>
+                  <input class="form-control" id="reservationDate" name="fechaInicio" type="date" required
+                    aria-describedby="reservationDateError">
+                  <div class="invalid-feedback" id="reservationDateError"
+                    data-validation-for="fechaInicio" data-default-message="Selecciona hoy o una fecha posterior."></div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="reservationProfessional" class="form-label">Preferencia de asignación</label>
+                  <select class="form-select" id="reservationProfessional" name="profesionalPreferido" required
+                    aria-describedby="reservationProfessionalError">
+                    <option value="AUTOMATICA">Asignación automática</option>
+                    <option value="CONTACTAR">Contactarme antes de asignar</option>
+                  </select>
+                  <div class="invalid-feedback" id="reservationProfessionalError"
+                    data-validation-for="profesionalPreferido" data-default-message="Selecciona una preferencia."></div>
+                </div>
+              </div>
+            </section>
+          </form>
+          <div class="service-reservation-cost mt-3">
+            <span>Precio referencial por turno</span>
+            <strong>S/ <span th:text="${#numbers.formatDecimal(costoReferencial, 1, 2)}">50.00</span></strong>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-end">
+          <button type="submit" form="reservationDetailsForm"
+            class="btn btn-alivio rounded-pill px-4" id="continueReservation">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmServiceReservationModal" tabindex="-1"
+    aria-labelledby="confirmServiceReservationTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable service-reservation-dialog">
+      <div class="modal-content catalog-modal service-reservation-modal">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title fs-5" id="confirmServiceReservationTitle">Confirmar solicitud</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <section class="service-reservation-summary mb-3" aria-label="Servicio solicitado">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+              <div>
+                <strong id="confirmServiceName"></strong>
+              </div>
+              <div class="text-lg-end">
+                <span class="small text-secondary d-block">Precio por turno</span>
+                <strong class="service-reservation-price">S/ <span
+                  th:text="${#numbers.formatDecimal(costoReferencial, 1, 2)}">50.00</span></strong>
+              </div>
+            </div>
+            <div class="service-reservation-review mt-3">
+              <span><strong>Turno:</strong> <span id="confirmShift"></span></span>
+              <span><strong>Frecuencia:</strong> <span id="confirmFrequency"></span></span>
+              <span><strong>Distrito:</strong> <span id="confirmDistrict"></span></span>
+              <span><strong>Inicio:</strong> <span id="confirmDate"></span></span>
+              <span><strong>Asignación:</strong> <span id="confirmProfessional"></span></span>
+            </div>
+          </section>
+          <form id="confirmServiceReservationForm" novalidate>
+            <section class="service-reservation-summary">
+              <h3>Datos de contacto</h3>
+              <div class="alert alert-danger" data-validation-summary role="alert" hidden>
+                Revisa los campos señalados.
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="reservationFullName" class="form-label">Nombre completo</label>
+                  <input class="form-control" id="reservationFullName" name="nombreCompleto" maxlength="100"
+                    autocomplete="name" required aria-describedby="reservationFullNameError">
+                  <div class="invalid-feedback" id="reservationFullNameError"
+                    data-validation-for="nombreCompleto" data-default-message="Ingresa un nombre válido."></div>
+                </div>
+                <div class="col-md-6">
+                  <label for="reservationPhone" class="form-label">Teléfono de contacto</label>
+                  <div class="input-group">
+                    <span class="input-group-text" id="reservationPhonePrefix">+51</span>
+                    <input class="form-control" id="reservationPhone" name="telefono" type="tel" inputmode="numeric"
+                      pattern="9[0-9]{8}" maxlength="9" placeholder="987654321" autocomplete="tel" required
+                      aria-describedby="reservationPhonePrefix reservationPhoneError">
+                    <div class="invalid-feedback w-100" id="reservationPhoneError"
+                      data-validation-for="telefono"
+                      data-default-message="Ingresa un celular de nueve dígitos que empiece con 9."></div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label for="reservationObservations" class="form-label">Indicaciones importantes <span class="text-secondary">(opcional)</span></label>
+                  <textarea class="form-control" id="reservationObservations" name="observaciones" rows="2" maxlength="150"
+                    placeholder="Solo si ayuda a coordinar la atención" aria-describedby="reservationObservationsError"></textarea>
+                  <div class="invalid-feedback" id="reservationObservationsError"
+                    data-validation-for="observaciones"></div>
+                </div>
+              </div>
+            </section>
+          </form>
+          <div class="alert alert-danger mt-3 mb-0" id="serviceReservationError" role="alert" hidden></div>
+        </div>
+        <div class="modal-footer justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary rounded-pill" id="editReservation">Atrás</button>
+          <button type="submit" form="confirmServiceReservationForm" class="btn btn-alivio rounded-pill"
+            id="confirmReservationButton">Enviar solicitud</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="serviceReservationSuccessModal" tabindex="-1"
+    aria-labelledby="serviceReservationSuccessTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content catalog-modal text-center">
+        <div class="modal-body p-4 p-md-5">
+          <div class="catalog-success-icon mb-3"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+          <h2 class="h4" id="serviceReservationSuccessTitle">Solicitud registrada</h2>
+          <p id="serviceReservationSuccessMessage" class="text-secondary"></p>
+          <p>Código de solicitud: <strong id="serviceReservationSuccessCode"></strong></p>
+          <a id="serviceReservationTrackingLink" class="btn btn-outline-alivio rounded-pill mb-3"
+            target="_blank" rel="noopener noreferrer" hidden>Abrir seguimiento privado</a>
+          <div><button type="button" class="btn btn-alivio rounded-pill px-4"
+            data-bs-dismiss="modal">Entendido</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+  <script th:src="@{/js/reservas-servicios.js}" defer></script>
+</body>
+
+</html>

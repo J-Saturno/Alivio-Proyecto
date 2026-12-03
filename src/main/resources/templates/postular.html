@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Postúlate como profesional de cuidado domiciliario en Alivio.">
+  <title>Únete al equipo | Postulación profesional</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: navbar}"></header>
+  <main class="postulation-page">
+    <div class="container postulation-container">
+      <header class="postulation-heading">
+        <p class="eyebrow"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Únete al equipo</p>
+        <h1>Postulación profesional</h1>
+        <p>Cuéntanos sobre tu experiencia y envía tu CV. Revisaremos tu información y te contactaremos por llamada o
+          mensaje. Enviar este formulario no significa que ya estés aceptada.</p>
+      </header>
+      <section class="postulation-card" aria-labelledby="postulation-form-title">
+        <div class="postulation-card-heading">
+          <span class="postulation-card-icon"><i class="fa-solid fa-user-nurse" aria-hidden="true"></i></span>
+          <div>
+            <h2 id="postulation-form-title">Completa tus datos</h2>
+            <p>Completa la información para que podamos conocer tu experiencia.</p>
+          </div>
+        </div>
+        <div th:if="${mensaje}" class="alert alert-success postulation-alert" role="status" th:text="${mensaje}"></div>
+        <form id="formPostulacion" th:action="@{/postulaciones}" method="post" enctype="multipart/form-data"
+          th:object="${postulacionForm}" novalidate>
+          <div class="alert alert-danger postulation-alert" role="alert"
+            th:if="${#fields.hasAnyErrors() or errorCv != null}">
+            Revisa los campos señalados antes de enviar tu postulación.
+          </div>
+          <div class="row g-4">
+            <div class="col-12">
+              <label for="nombreCompleto" class="form-label">Nombre completo</label>
+              <input id="nombreCompleto" class="form-control" th:field="*{nombreCompleto}" maxlength="100" required
+                th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid' : ''"
+                aria-describedby="nombreCompletoError"
+                th:attr="aria-invalid=${#fields.hasErrors('nombreCompleto')}">
+              <div id="nombreCompletoError" class="invalid-feedback" aria-live="polite"><span class="d-block"
+                  th:if="${#fields.hasErrors('nombreCompleto')}"
+                  th:each="err : ${#fields.errors('nombreCompleto')}" th:text="${err}"></span></div>
+            </div>
+            <div class="col-md-6">
+              <label for="tipoProfesional" class="form-label">Tipo profesional</label>
+              <select id="tipoProfesional" class="form-select" th:field="*{tipoProfesional}" required
+                th:classappend="${#fields.hasErrors('tipoProfesional')} ? 'is-invalid' : ''"
+                aria-describedby="tipoProfesionalError"
+                th:attr="aria-invalid=${#fields.hasErrors('tipoProfesional')}">
+                <option value="">Selecciona tu tipo profesional</option>
+                <option th:each="tipo : ${tiposProfesional}" th:value="${tipo}"
+                  th:text="${tipo == T(pe.edu.utp.alivio.model.TipoProfesional).LICENCIADA ? 'Licenciada en enfermería' : 'Técnica en enfermería'}"></option>
+              </select>
+              <div id="tipoProfesionalError" class="invalid-feedback" aria-live="polite"><span class="d-block"
+                  th:if="${#fields.hasErrors('tipoProfesional')}"
+                  th:each="err : ${#fields.errors('tipoProfesional')}" th:text="${err}"></span></div>
+            </div>
+            <div class="col-md-6">
+              <label for="telefono" class="form-label">Celular</label>
+              <input id="telefono" class="form-control" type="tel" inputmode="numeric" th:field="*{telefono}"
+                pattern="9[0-9]{8}" maxlength="9" required
+                th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid' : ''"
+                aria-describedby="telefonoError"
+                th:attr="aria-invalid=${#fields.hasErrors('telefono')}">
+              <div id="telefonoError" class="invalid-feedback" aria-live="polite"><span class="d-block"
+                  th:if="${#fields.hasErrors('telefono')}" th:each="err : ${#fields.errors('telefono')}"
+                  th:text="${err}"></span></div>
+            </div>
+            <div class="col-12">
+              <label for="zonaCobertura" class="form-label">Distritos donde puedes atender</label>
+              <input id="zonaCobertura" class="form-control" th:field="*{zonaCobertura}" maxlength="80" required
+                th:classappend="${#fields.hasErrors('zonaCobertura')} ? 'is-invalid' : ''"
+                aria-describedby="zonaCoberturaError"
+                th:attr="aria-invalid=${#fields.hasErrors('zonaCobertura')}">
+              <div id="zonaCoberturaError" class="invalid-feedback" aria-live="polite"><span class="d-block"
+                  th:if="${#fields.hasErrors('zonaCobertura')}"
+                  th:each="err : ${#fields.errors('zonaCobertura')}" th:text="${err}"></span></div>
+            </div>
+            <div class="col-md-6">
+              <label for="especialidad" class="form-label">Especialidad principal</label>
+              <select id="especialidad" class="form-select" th:field="*{especialidad}" required
+                th:classappend="${#fields.hasErrors('especialidad')} ? 'is-invalid' : ''"
+                aria-describedby="especialidadError"
+                th:attr="aria-invalid=${#fields.hasErrors('especialidad')}">
+                <option value="">Selecciona una especialidad</option>
+                <option th:each="servicio : ${especialidades}" th:value="${servicio}"
+                  th:text="${#strings.replace(servicio, '_', ' ')}"></option>
+              </select>
+              <div id="especialidadError" class="invalid-feedback" aria-live="polite"><span class="d-block"
+                  th:if="${#fields.hasErrors('especialidad')}"
+                  th:each="err : ${#fields.errors('especialidad')}" th:text="${err}"></span></div>
+            </div>
+            <div class="col-md-6">
+              <label for="cv" class="form-label">CV en PDF</label>
+              <input id="cv" name="cv" class="form-control" type="file" accept="application/pdf,.pdf" required
+                th:classappend="${errorCv != null} ? 'is-invalid' : ''"
+                aria-describedby="cvAyuda cvError" th:attr="aria-invalid=${errorCv != null}">
+              <div id="cvAyuda" class="form-text">Máximo 5 MB. Solo el equipo administrativo puede consultar el archivo.</div>
+              <div id="cvError" class="invalid-feedback" aria-live="polite"
+                th:text="${errorCv}"></div>
+            </div>
+          </div>
+          <div class="postulation-actions">
+            <button class="btn btn-alivio postulation-submit" type="submit">
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Enviar postulación
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/telefono-pegado.js}"></script>
+  <script th:src="@{/js/validacion-postulacion.js}"></script>
+</body>
+</html>

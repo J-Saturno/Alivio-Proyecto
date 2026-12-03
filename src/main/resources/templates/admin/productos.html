@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Productos | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+<body class="admin-layout">
+  <main class="container py-5 admin-page">
+    <nav aria-label="Administración" class="admin-nav d-flex flex-wrap align-items-center gap-3 mb-4">
+      <a th:href="@{/}">Inicio</a>
+      <a th:href="@{/admin/solicitudes}">Solicitudes</a>
+      <a th:href="@{/admin/pedidos}">Pedidos</a>
+      <a th:href="@{/admin/alquileres}">Alquileres</a>
+      <a th:href="@{/admin/servicios}">Servicios</a>
+      <a th:href="@{/admin/profesionales}">Profesionales</a>
+      <a th:href="@{/admin/postulaciones}">Postulaciones</a>
+      <a th:href="@{/admin/productos}" aria-current="page">Productos</a>
+      <form th:replace="~{admin/fragments :: logoutButton}"></form>
+    </nav>
+    <header class="admin-page-heading mb-4">
+      <div>
+        <p class="eyebrow">Administración</p>
+        <h1>Productos</h1>
+        <p>Administra los productos de apoyo para el cuidado y bienestar en casa.</p>
+      </div>
+      <button class="btn btn-alivio" type="button" data-bs-toggle="modal"
+        data-bs-target="#modalNuevoProducto">Agregar producto</button>
+    </header>
+    <div th:if="${mensaje}" class="alert alert-success" role="status" aria-live="polite" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" aria-live="polite" th:text="${error}"></div>
+    <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4" aria-label="Resumen del inventario">
+      <div class="col">
+        <article class="admin-stat-card admin-stat-products admin-stat-products-total h-100">
+          <div class="card-body"><div class="admin-stat-copy"><p>Productos</p>
+            <span class="display-6" th:text="${totalProductos}">0</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="admin-stat-card admin-stat-products admin-stat-products-available h-100">
+          <div class="card-body"><div class="admin-stat-copy"><p>Disponibles</p>
+            <span class="display-6" th:text="${productosDisponibles}">0</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="admin-stat-card admin-stat-products admin-stat-products-out h-100">
+          <div class="card-body"><div class="admin-stat-copy"><p>Sin stock</p>
+            <span class="display-6" th:text="${productosSinStock}">0</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="admin-stat-card admin-stat-products admin-stat-products-low h-100">
+          <div class="card-body"><div class="admin-stat-copy"><p>Stock bajo</p>
+            <span class="display-6" th:text="${productosStockBajo}">0</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <div class="admin-panel admin-table-panel">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle admin-table admin-products-table">
+          <caption class="visually-hidden">Productos registrados en el inventario</caption>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Imagen</th>
+              <th scope="col">Producto</th>
+              <th scope="col">Precio</th>
+              <th scope="col">Vencimiento</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(productos)}">
+              <td colspan="7">
+                Todavía no hay productos registrados.
+              </td>
+            </tr>
+            <tr th:each="producto : ${productos}"
+              th:attr="data-codigo=${producto.codigo},data-nombre=${producto.nombre},data-descripcion=${producto.descripcion},data-imagen-url=${producto.imagenUrl},data-precio=${#numbers.formatDecimal(producto.precio, 1, 2)},data-stock=${producto.stock},data-estado=${producto.estado},data-categoria=${producto.categoria == null ? 'No especificada' : producto.categoria.etiqueta},data-categoria-codigo=${producto.categoria},data-vencimiento=${producto.fechaVencimiento == null ? 'No aplica' : #temporals.format(producto.fechaVencimiento, 'dd/MM/yyyy')},data-fecha-vencimiento=${producto.fechaVencimiento == null ? '' : #temporals.format(producto.fechaVencimiento, 'yyyy-MM-dd')}">
+              <td class="admin-product-code" th:text="${producto.codigo}"></td>
+              <td><img class="admin-product-thumbnail" th:src="${producto.imagenUrl}"
+                  th:alt="${'Imagen de ' + producto.nombre}" loading="lazy"></td>
+              <td class="admin-product-name" th:text="${producto.nombre}"></td>
+              <td class="admin-product-price">S/ <span
+                  th:text="${#numbers.formatDecimal(producto.precio, 1, 2)}"></span></td>
+              <td th:text="${producto.fechaVencimiento == null ? 'No aplica' : #temporals.format(producto.fechaVencimiento, 'dd/MM/yyyy')}"></td>
+              <td><span class="badge"
+                  th:classappend="${producto.stock == 0} ? 'text-bg-secondary' : (${producto.stock <= 10} ? 'text-bg-danger' : 'text-bg-success')"
+                  th:text="${producto.estado}"></span></td>
+              <td>
+                <div class="admin-product-actions">
+                  <button class="btn btn-sm btn-outline-primary" type="button"
+                    data-bs-toggle="modal" data-bs-target="#modalDetalleProducto">Ver</button>
+                  <button class="btn btn-sm btn-outline-secondary" type="button"
+                    data-bs-toggle="modal" data-bs-target="#modalEditarProducto">Editar</button>
+                  <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+                    data-bs-target="#modalConfirmarEliminacion"
+                    th:attr="data-delete-action=@{/admin/productos/{codigo}/eliminar(codigo=${producto.codigo})},data-delete-title=${'Eliminar producto ' + producto.codigo},data-delete-detail=${'Se eliminará el producto «' + producto.nombre + '» del inventario.'}">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <div class="modal fade" id="modalNuevoProducto" tabindex="-1"
+    aria-labelledby="tituloModalNuevoProducto" aria-hidden="true"
+    th:attr="data-error-modal=${mostrarModalProducto ? 'true' : null}">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1">Administración · Productos</p>
+            <h2 class="modal-title h4" id="tituloModalNuevoProducto">Agregar producto</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form th:action="@{/admin/productos}" th:object="${productoForm}" method="post" novalidate>
+          <div class="modal-body">
+            <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger" role="alert" data-validation-summary>
+              Revisa los campos señalados antes de guardar el producto.
+            </div>
+            <div class="mb-3">
+              <label for="nombre" class="form-label">Nombre del producto</label>
+              <input id="nombre" class="form-control" th:field="*{nombre}" maxlength="100" required
+                th:errorclass="is-invalid" aria-describedby="nombreError">
+              <div id="nombreError" class="invalid-feedback d-block" data-validation-for="nombre"
+                data-default-message="Indica el nombre del producto.">
+                <span th:each="error : ${#fields.errors('nombre')}" th:text="${error}"></span>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="categoria" class="form-label">Categoría</label>
+              <select id="categoria" class="form-select" th:field="*{categoria}" required
+                th:errorclass="is-invalid" aria-describedby="categoriaError">
+                <option value="">Selecciona una categoría</option>
+                <option th:each="categoria : ${categoriasProducto}" th:value="${categoria}"
+                  th:text="${categoria.etiqueta}"></option>
+              </select>
+              <div id="categoriaError" class="invalid-feedback d-block" data-validation-for="categoria"
+                data-default-message="Selecciona una categoría.">
+                <span th:each="error : ${#fields.errors('categoria')}" th:text="${error}"></span>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="imagenUrl" class="form-label">URL de la imagen</label>
+              <input id="imagenUrl" class="form-control" type="url" th:field="*{imagenUrl}"
+                maxlength="500" required placeholder="https://ejemplo.com/imagen.jpg"
+                pattern="[hH][tT][tT][pP][sS]?://[^\s]+"
+                th:errorclass="is-invalid" aria-describedby="imagenUrlError">
+              <div id="imagenUrlError" class="invalid-feedback d-block" data-validation-for="imagenUrl"
+                data-default-message="Ingresa una URL de imagen válida que comience con http:// o https://">
+                <span th:each="error : ${#fields.errors('imagenUrl')}" th:text="${error}"></span>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="precio" class="form-label">Precio (S/)</label>
+                <input id="precio" class="form-control" type="number" th:field="*{precio}"
+                  min="0.01" max="99999999.99" step="0.01" required th:errorclass="is-invalid"
+                  aria-describedby="precioError">
+                <div id="precioError" class="invalid-feedback d-block" data-validation-for="precio"
+                  data-default-message="Indica un precio mayor que cero.">
+                  <span th:each="error : ${#fields.errors('precio')}" th:text="${error}"></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="stock" class="form-label">Stock</label>
+                <input id="stock" class="form-control" type="number" th:field="*{stock}"
+                  min="0" max="999999" step="1" required th:errorclass="is-invalid"
+                  aria-describedby="stockError">
+                <div id="stockError" class="invalid-feedback d-block" data-validation-for="stock"
+                  data-default-message="Indica el stock.">
+                  <span th:each="error : ${#fields.errors('stock')}" th:text="${error}"></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label for="fechaVencimiento" class="form-label">Fecha de vencimiento</label>
+                <input id="fechaVencimiento" class="form-control" type="date"
+                  th:field="*{fechaVencimiento}" aria-describedby="vencimientoAyuda">
+                <div id="vencimientoAyuda" class="form-text">Opcional; déjala vacía si no aplica.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-alivio" type="submit">Guardar producto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalEditarProducto" tabindex="-1"
+    aria-labelledby="tituloModalEditarProducto" aria-hidden="true"
+    th:attr="data-error-modal=${mostrarModalEdicion ? 'true' : null}">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1">Administración · Productos</p>
+            <h2 class="modal-title h4" id="tituloModalEditarProducto">Editar producto</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form th:action="${codigoEdicion == null} ? @{/admin/productos} : @{/admin/productos/{codigo}(codigo=${codigoEdicion})}"
+          th:object="${edicionProductoForm}" method="post" novalidate>
+          <div class="modal-body">
+            <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert" data-validation-summary>
+              Revisa los campos señalados antes de guardar los cambios.
+            </div>
+            <div class="mb-3">
+              <label for="editarNombre" class="form-label">Nombre del producto</label>
+              <input id="editarNombre" class="form-control" th:field="*{nombre}"
+                maxlength="100" required th:errorclass="is-invalid" aria-describedby="editarNombreError">
+              <div id="editarNombreError" class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div class="mb-3">
+              <label for="editarDescripcion" class="form-label">Descripción</label>
+              <textarea id="editarDescripcion" class="form-control" th:field="*{descripcion}"
+                maxlength="1000" rows="3" th:errorclass="is-invalid"
+                aria-describedby="editarDescripcionError"></textarea>
+              <div id="editarDescripcionError" class="invalid-feedback" th:errors="*{descripcion}"></div>
+            </div>
+            <div class="mb-3">
+              <label for="editarCategoria" class="form-label">Categoría</label>
+              <select id="editarCategoria" class="form-select" th:field="*{categoria}" required
+                th:errorclass="is-invalid" aria-describedby="editarCategoriaError">
+                <option value="">Selecciona una categoría</option>
+                <option th:each="categoria : ${categoriasProducto}" th:value="${categoria}"
+                  th:text="${categoria.etiqueta}"></option>
+              </select>
+              <div id="editarCategoriaError" class="invalid-feedback" th:errors="*{categoria}"></div>
+            </div>
+            <div class="mb-3">
+              <label for="editarImagenUrl" class="form-label">URL de la imagen</label>
+              <input id="editarImagenUrl" class="form-control" type="url" th:field="*{imagenUrl}"
+                maxlength="500" required placeholder="https://ejemplo.com/imagen.jpg"
+                pattern="[hH][tT][tT][pP][sS]?://[^\s]+"
+                th:errorclass="is-invalid" aria-describedby="editarImagenUrlError">
+              <div id="editarImagenUrlError" class="invalid-feedback" th:errors="*{imagenUrl}"></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="editarPrecio" class="form-label">Precio (S/)</label>
+                <input id="editarPrecio" class="form-control" type="number" th:field="*{precio}"
+                  min="0.01" max="99999999.99" step="0.01" required th:errorclass="is-invalid"
+                  aria-describedby="editarPrecioError">
+                <div id="editarPrecioError" class="invalid-feedback" th:errors="*{precio}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="editarStock" class="form-label">Stock</label>
+                <input id="editarStock" class="form-control" type="number" th:field="*{stock}"
+                  min="0" max="999999" step="1" required th:errorclass="is-invalid"
+                  aria-describedby="editarStockError">
+                <div id="editarStockError" class="invalid-feedback" th:errors="*{stock}"></div>
+              </div>
+              <div class="col-md-6">
+                <label for="editarFechaVencimiento" class="form-label">Fecha de vencimiento</label>
+                <input id="editarFechaVencimiento" class="form-control" type="date"
+                  th:field="*{fechaVencimiento}" aria-describedby="editarVencimientoAyuda">
+                <div id="editarVencimientoAyuda" class="form-text">Opcional; déjala vacía si no aplica.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn btn-alivio" type="submit">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalDetalleProducto" tabindex="-1"
+    aria-labelledby="tituloModalDetalleProducto" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1" data-product-code></p>
+            <h2 class="modal-title h4" id="tituloModalDetalleProducto" data-product-name>Detalle del producto</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-4 align-items-start">
+            <div class="col-md-5 admin-product-image-column">
+              <img class="admin-product-info-image" data-product-image alt="">
+            </div>
+            <div class="col-md-7">
+              <dl class="admin-product-details row g-2">
+                <div class="col-6"><dt>Categoría</dt><dd data-product-category></dd></div>
+                <div class="col-6"><dt>Precio</dt><dd data-product-price></dd></div>
+                <div class="col-6"><dt>Stock</dt><dd data-product-stock></dd></div>
+                <div class="col-6"><dt>Estado</dt><dd><span class="badge" data-product-status></span></dd></div>
+                <div class="col-6"><dt>Vencimiento</dt><dd data-product-expiry></dd></div>
+                <div class="col-6"><dt>Descripción</dt><dd data-product-description></dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{admin/fragments :: confirmDeleteModal}"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/admin.js}" defer></script>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+  <script th:src="@{/js/admin-productos.js}" defer></script>
+</body>
+</html>

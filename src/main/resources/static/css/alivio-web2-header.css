@@ -1,0 +1,45 @@
+
+/* ============================= */
+/* Menu de navegacion - header */
+/* ============================= */
+
+.brand-title {
+    color: #156159;
+    letter-spacing: 0.5px;
+}
+
+.brand-subtitle {
+    font-size: 0.89rem;
+    letter-spacing: 0.3px;
+}
+
+.nav-link {
+    transition: color 0.2s ease-in-out;
+}
+
+
+/* Botones */
+.btn-alivio {
+    background-color: #156159;
+    font-size: 0.95rem;
+    border: 2px solid #156159; /* Mantenemos el borde de 2px para que midan exactamente lo mismo */
+    transition: all 0.3s ease;
+}
+
+.btn-alivio:hover {
+    background-color: #107279;
+}
+
+.btn-outline-alivio {
+    background-color: transparent;
+    color: #156159;
+    border: 2px solid #156159;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-alivio:hover {
+    background-color:#7fbbb3;
+    color: #0707079d;
+}
+

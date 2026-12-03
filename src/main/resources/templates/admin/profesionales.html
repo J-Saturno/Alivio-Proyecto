@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profesionales | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+
+<body class="admin-layout">
+  <main class="container py-5 admin-page">
+    <nav aria-label="Administración" class="admin-nav d-flex flex-wrap align-items-center gap-3 mb-4"><a th:href="@{/}">Inicio</a><a
+        th:href="@{/admin/solicitudes}">Solicitudes</a><a th:href="@{/admin/pedidos}">Pedidos</a><a
+        th:href="@{/admin/alquileres}">Alquileres</a><a
+        th:href="@{/admin/servicios}">Servicios</a><a th:href="@{/admin/profesionales}"
+        aria-current="page">Profesionales</a><a th:href="@{/admin/postulaciones}">Postulaciones</a>
+      <a th:href="@{/admin/productos}">Productos</a>
+      <form th:replace="~{admin/fragments :: logoutButton}"></form>
+    </nav>
+    <header class="admin-page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <p class="eyebrow">Administración</p>
+        <h1>Profesionales</h1>
+        <p>Registra personal y mantén al día su disponibilidad.</p>
+      </div><button class="btn btn-alivio" type="button" data-bs-toggle="modal"
+        data-bs-target="#modalProfesional">Registrar profesional</button>
+    </header>
+    <div th:if="${mensaje}" class="alert alert-success" role="status" aria-live="polite" th:text="${mensaje}"></div>
+    <div th:if="${error != null and modalError == null}" class="alert alert-danger" role="alert" aria-live="polite"
+      th:text="${error}"></div>
+    <div th:if="${advertenciasDuplicados != null and !#lists.isEmpty(advertenciasDuplicados)}"
+      class="alert alert-warning" role="status">
+      <p class="fw-semibold mb-2">Posibles registros duplicados</p>
+      <ul class="mb-0"><li th:each="aviso : ${advertenciasDuplicados}" th:text="${aviso}"></li></ul>
+    </div>
+    <div class="admin-panel admin-table-panel">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle admin-table">
+        <caption class="visually-hidden">Profesionales registrados</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="admin-professional-code">Código</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Zona</th>
+            <th scope="col">Especialidad</th>
+            <th scope="col">Verificación</th>
+            <th scope="col">Disponibilidad</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(profesionales)}">
+            <td colspan="8">Todavía no hay profesionales registrados.</td>
+          </tr>
+          <tr th:each="profesional : ${profesionales}">
+            <td class="admin-professional-code" th:text="${profesional.codigo}"></td>
+            <td th:text="${profesional.nombreCompleto}"></td>
+            <td
+              th:text="${profesional.tipoProfesional == T(pe.edu.utp.alivio.model.TipoProfesional).LICENCIADA ? 'Licenciada en enfermería' : 'Técnica en enfermería'}">
+            </td>
+            <td th:text="${profesional.zonaCobertura}"></td>
+            <td th:text="${#strings.replace(profesional.especialidad, '_', ' ')}"></td>
+            <td><span class="badge badge-verification"
+              th:text="${estadosVerificacion[profesional.codigo] ?: 'PENDIENTE'}"></span></td>
+            <td><span class="badge" th:classappend="${profesional.disponible} ? 'text-bg-success' : 'text-bg-secondary'"
+                th:text="${profesional.disponible} ? 'Disponible' : 'No disponible'"></span></td>
+            <td>
+              <div class="admin-professional-actions">
+                <button th:if="${estadosVerificacion[profesional.codigo] == null}"
+                  class="btn btn-sm btn-outline-primary" type="button"
+                  data-bs-toggle="modal" data-bs-target="#modalVerificacionProfesional"
+                  th:attr="data-codigo=${profesional.codigo},data-nombre=${profesional.nombreCompleto}"
+                  title="Registrar verificación">Revisar</button>
+                <button class="btn btn-sm btn-outline-primary" type="button"
+                  data-bs-toggle="modal" data-bs-target="#modalEditarProfesional"
+                  th:attr="data-codigo=${profesional.codigo},data-nombre-completo=${profesional.nombreCompleto},data-tipo=${profesional.tipoProfesional},data-telefono=${profesional.telefono},data-zona-cobertura=${profesional.zonaCobertura},data-especialidad=${profesional.especialidad},data-disponible=${profesional.disponible}">Editar</button>
+                <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+                  data-bs-target="#modalConfirmarEliminacion"
+                  th:attr="data-delete-action=@{/admin/profesionales/{codigo}/eliminar(codigo=${profesional.codigo})},data-delete-title=${'Eliminar profesional ' + profesional.codigo},data-delete-detail=${'Se eliminará el registro de ' + profesional.nombreCompleto + '. Solo se permite si no tiene solicitudes vinculadas ni verificaciones registradas.'}">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </main>
+  <div class="modal fade" id="modalProfesional" tabindex="-1" aria-labelledby="tituloModalProfesional"
+    aria-hidden="true" th:attr="data-error-modal=${modalError == 'registro' ? 'registro' : null}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h4" id="tituloModalProfesional">Registrar profesional</h2><button type="button"
+            class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form th:action="@{/admin/profesionales}" method="post" th:object="${nuevoProfesional}" novalidate>
+          <div class="modal-body">
+            <div class="alert alert-danger" role="alert" aria-live="polite" data-validation-summary
+              data-default-message="Revisa los campos señalados e inténtalo de nuevo."
+              th:hidden="${modalError != 'registro'}"
+              th:text="${modalError == 'registro' ? error : 'Revisa los campos señalados e inténtalo de nuevo.'}">
+              Revisa los campos señalados e inténtalo de nuevo.
+            </div>
+            <div class="mb-3"><label class="form-label" for="nuevoNombre">Nombre completo</label><input
+                class="form-control" id="nuevoNombre" th:field="*{nombreCompleto}" maxlength="100"
+                th:classappend="${modalError == 'registro' and erroresCampo['nombreCompleto'] != null} ? 'is-invalid' : ''"
+                aria-describedby="nuevoNombreError"
+                required>
+              <div class="invalid-feedback d-block" id="nuevoNombreError" data-validation-for="nombreCompleto"
+                data-default-message="El nombre es obligatorio"
+                th:text="${modalError == 'registro' ? erroresCampo['nombreCompleto'] : ''}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="nuevoTipo">Tipo</label><select class="form-select"
+                id="nuevoTipo" name="tipoProfesional"
+                th:classappend="${modalError == 'registro' and erroresCampo['tipoProfesional'] != null} ? 'is-invalid' : ''"
+                aria-describedby="nuevoTipoError"
+                required>
+                <option value="">Selecciona un tipo</option>
+                <option th:if="${modalError == 'registro' and valoresRechazados['tipoProfesional'] != null}"
+                  th:value="${valoresRechazados['tipoProfesional']}" selected="selected">Valor ingresado no válido
+                </option>
+                <option th:each="tipo : ${tiposProfesional}" th:value="${tipo}"
+                  th:selected="${nuevoProfesional.tipoProfesional == tipo}"
+                  th:text="${tipo == T(pe.edu.utp.alivio.model.TipoProfesional).LICENCIADA ? 'Licenciada en enfermería' : 'Técnica en enfermería'}">
+                </option>
+              </select>
+              <div class="invalid-feedback d-block" id="nuevoTipoError" data-validation-for="tipoProfesional"
+                data-default-message="Selecciona un tipo de profesional válido"
+                th:text="${modalError == 'registro' ? erroresCampo['tipoProfesional'] : ''}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="nuevoTelefono">Teléfono</label><input class="form-control"
+                id="nuevoTelefono" th:field="*{telefono}" type="tel" inputmode="numeric" pattern="[9][0-9]{8}"
+                maxlength="9"
+                th:classappend="${modalError == 'registro' and erroresCampo['telefono'] != null} ? 'is-invalid' : ''"
+                aria-describedby="nuevoTelefonoError"
+                required>
+              <div class="invalid-feedback d-block" id="nuevoTelefonoError" data-validation-for="telefono"
+                data-default-message="El teléfono debe tener nueve dígitos"
+                th:text="${modalError == 'registro' ? erroresCampo['telefono'] : ''}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="nuevaZona">Distritos de cobertura (separados por comas)</label><input
+                class="form-control" id="nuevaZona" th:field="*{zonaCobertura}" maxlength="80" placeholder="Ej.: Ate, La Molina, Santa Anita"
+                th:classappend="${modalError == 'registro' and erroresCampo['zonaCobertura'] != null} ? 'is-invalid' : ''"
+                aria-describedby="nuevaZonaError"
+                required>
+              <div class="invalid-feedback d-block" id="nuevaZonaError" data-validation-for="zonaCobertura"
+                data-default-message="La zona de cobertura es obligatoria"
+                th:text="${modalError == 'registro' ? erroresCampo['zonaCobertura'] : ''}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="nuevaEspecialidad">Especialidad principal</label><select
+                class="form-select" id="nuevaEspecialidad" name="especialidad"
+                th:classappend="${modalError == 'registro' and erroresCampo['especialidad'] != null} ? 'is-invalid' : ''"
+                aria-describedby="nuevaEspecialidadError"
+                required>
+                <option value="">Selecciona una especialidad</option>
+                <option th:if="${modalError == 'registro' and valoresRechazados['especialidad'] != null}"
+                  th:value="${valoresRechazados['especialidad']}" selected="selected">Valor ingresado no válido</option>
+                <option th:each="especialidad : ${especialidades}" th:value="${especialidad}"
+                  th:selected="${nuevoProfesional.especialidad == especialidad}"
+                  th:text="${#strings.replace(especialidad, '_', ' ')}"></option>
+              </select>
+              <div class="invalid-feedback d-block" id="nuevaEspecialidadError" data-validation-for="especialidad"
+                data-default-message="Selecciona una especialidad válida"
+                th:text="${modalError == 'registro' ? erroresCampo['especialidad'] : ''}"></div>
+            </div>
+            <div class="form-check" th:unless="${modalError == 'registro' and valoresRechazados['disponible'] != null}">
+              <input class="form-check-input" id="nuevaDisponible" th:field="*{disponible}" type="checkbox"><label
+                class="form-check-label" for="nuevaDisponible">Disponible para asignación</label></div>
+            <div class="mb-3" th:if="${modalError == 'registro' and valoresRechazados['disponible'] != null}"><label
+                class="form-label" for="nuevaDisponibleRechazada">Disponibilidad ingresada</label><input
+                class="form-control" id="nuevaDisponibleRechazada" name="disponible" type="text"
+                th:value="${valoresRechazados['disponible']}" aria-describedby="nuevaDisponibleError">
+              <div class="invalid-feedback d-block" id="nuevaDisponibleError" th:text="${erroresCampo['disponible']}">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="submit" class="btn btn-alivio">Registrar</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalEditarProfesional" tabindex="-1" aria-labelledby="tituloModalEditarProfesional"
+    aria-hidden="true"
+    th:attr="data-error-modal=${modalError == 'edicion' ? 'edicion' : null},data-codigo-edicion=${codigoEdicion}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h4" id="tituloModalEditarProfesional">Editar profesional</h2><button type="button"
+            class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form th:action="@{/admin/profesionales/{codigo}(codigo=${codigoEdicion ?: 'pendiente'})}" method="post" th:object="${edicionProfesional}" novalidate>
+          <div class="modal-body">
+            <div th:if="${modalError == 'edicion'}" class="alert alert-danger" role="alert" aria-live="polite"
+              th:text="${error}"></div>
+            <div class="mb-3"><label class="form-label" for="editarNombre">Nombre completo</label><input
+                class="form-control" id="editarNombre" th:field="*{nombreCompleto}" maxlength="100"
+                th:attr="aria-describedby=${modalError == 'edicion' and erroresCampo['nombreCompleto'] != null ? 'editarNombreError' : null}"
+                required>
+              <div class="invalid-feedback d-block" id="editarNombreError"
+                th:if="${modalError == 'edicion' and erroresCampo['nombreCompleto'] != null}"
+                th:text="${erroresCampo['nombreCompleto']}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="editarTipo">Tipo</label><select class="form-select"
+                id="editarTipo" name="tipoProfesional"
+                th:attr="aria-describedby=${modalError == 'edicion' and erroresCampo['tipoProfesional'] != null ? 'editarTipoError' : null}"
+                required>
+                <option value="">Selecciona un tipo</option>
+                <option th:if="${modalError == 'edicion' and valoresRechazados['tipoProfesional'] != null}"
+                  th:value="${valoresRechazados['tipoProfesional']}" selected="selected">Valor ingresado no válido
+                </option>
+                <option th:each="tipo : ${tiposProfesional}" th:value="${tipo}"
+                  th:selected="${edicionProfesional.tipoProfesional == tipo}"
+                  th:text="${tipo == T(pe.edu.utp.alivio.model.TipoProfesional).LICENCIADA ? 'Licenciada en enfermería' : 'Técnica en enfermería'}">
+                </option>
+              </select>
+              <div class="invalid-feedback d-block" id="editarTipoError"
+                th:if="${modalError == 'edicion' and erroresCampo['tipoProfesional'] != null}"
+                th:text="${erroresCampo['tipoProfesional']}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="editarTelefono">Teléfono</label><input class="form-control"
+                id="editarTelefono" th:field="*{telefono}" type="tel" inputmode="numeric" pattern="[9][0-9]{8}"
+                maxlength="9"
+                th:attr="aria-describedby=${modalError == 'edicion' and erroresCampo['telefono'] != null ? 'editarTelefonoError' : null}"
+                required>
+              <div class="invalid-feedback d-block" id="editarTelefonoError"
+                th:if="${modalError == 'edicion' and erroresCampo['telefono'] != null}"
+                th:text="${erroresCampo['telefono']}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="editarZona">Distritos de cobertura (separados por comas)</label><input
+                class="form-control" id="editarZona" th:field="*{zonaCobertura}" maxlength="80" placeholder="Ej.: Ate, La Molina, Santa Anita"
+                th:attr="aria-describedby=${modalError == 'edicion' and erroresCampo['zonaCobertura'] != null ? 'editarZonaError' : null}"
+                required>
+              <div class="invalid-feedback d-block" id="editarZonaError"
+                th:if="${modalError == 'edicion' and erroresCampo['zonaCobertura'] != null}"
+                th:text="${erroresCampo['zonaCobertura']}"></div>
+            </div>
+            <div class="mb-3"><label class="form-label" for="editarEspecialidad">Especialidad principal</label><select
+                class="form-select" id="editarEspecialidad" name="especialidad"
+                th:attr="aria-describedby=${modalError == 'edicion' and erroresCampo['especialidad'] != null ? 'editarEspecialidadError' : null}"
+                required>
+                <option value="">Selecciona una especialidad</option>
+                <option th:if="${modalError == 'edicion' and valoresRechazados['especialidad'] != null}"
+                  th:value="${valoresRechazados['especialidad']}" selected="selected">Valor ingresado no válido</option>
+                <option th:each="especialidad : ${especialidades}" th:value="${especialidad}"
+                  th:selected="${edicionProfesional.especialidad == especialidad}"
+                  th:text="${#strings.replace(especialidad, '_', ' ')}"></option>
+              </select>
+              <div class="invalid-feedback d-block" id="editarEspecialidadError"
+                th:if="${modalError == 'edicion' and erroresCampo['especialidad'] != null}"
+                th:text="${erroresCampo['especialidad']}"></div>
+            </div>
+            <div class="form-check" th:unless="${modalError == 'edicion' and valoresRechazados['disponible'] != null}">
+              <input class="form-check-input" id="editarDisponible" th:field="*{disponible}" type="checkbox"><label
+                class="form-check-label" for="editarDisponible">Disponible para asignación</label></div>
+            <div class="mb-3" th:if="${modalError == 'edicion' and valoresRechazados['disponible'] != null}"><label
+                class="form-label" for="editarDisponibleRechazada">Disponibilidad ingresada</label><input
+                class="form-control" id="editarDisponibleRechazada" name="disponible" type="text"
+                th:value="${valoresRechazados['disponible']}" aria-describedby="editarDisponibleError">
+              <div class="invalid-feedback d-block" id="editarDisponibleError" th:text="${erroresCampo['disponible']}">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-outline-secondary"
+              data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-alivio">Guardar
+              cambios</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalVerificacionProfesional" tabindex="-1"
+    aria-labelledby="tituloModalVerificacionProfesional" aria-hidden="true"
+    th:attr="data-codigo=${codigoModalVerificacion},data-error-modal=${codigoModalVerificacion != null ? 'verificacion' : null}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1">Verificación profesional</p>
+            <h2 class="modal-title h4" id="tituloModalVerificacionProfesional">
+              <span data-verification-name th:text="${nombreModalVerificacion ?: 'Selecciona una profesional'}">Selecciona una profesional</span>
+            </h2>
+            <p class="small text-secondary mb-0" data-verification-code th:text="${codigoModalVerificacion ?: ''}"></p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="formVerificacionProfesional"
+          th:action="${codigoModalVerificacion == null} ? @{/admin/profesionales/pendiente/verificaciones} : @{/admin/profesionales/{codigo}/verificaciones(codigo=${codigoModalVerificacion})}"
+          th:object="${verificacionForm}" method="post">
+          <input type="hidden" name="desdeModal" value="true">
+          <div class="modal-body">
+            <div th:if="${errorVerificacion != null}" class="alert alert-danger" role="alert"
+              data-verification-summary-error
+              th:text="${errorVerificacion}"></div>
+            <fieldset class="mb-4">
+              <legend class="h6">Comprobaciones</legend>
+              <p class="form-text">Confirma cada punto antes de aprobar la verificación.</p>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" id="identidadComprobada" type="checkbox"
+                      th:field="*{identidadComprobada}">
+                    <label class="form-check-label" for="identidadComprobada">Identidad comprobada</label>
+                  </div>
+                  <div class="small text-danger" data-verification-error
+                    th:if="${erroresVerificacion['identidadComprobada'] != null}"
+                    th:text="${erroresVerificacion['identidadComprobada']}"></div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" id="credencialComprobada" type="checkbox"
+                      th:field="*{credencialComprobada}">
+                    <label class="form-check-label" for="credencialComprobada">Credencial comprobada</label>
+                  </div>
+                  <div class="small text-danger" data-verification-error
+                    th:if="${erroresVerificacion['credencialComprobada'] != null}"
+                    th:text="${erroresVerificacion['credencialComprobada']}"></div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" id="referenciasComprobadas" type="checkbox"
+                      th:field="*{referenciasComprobadas}">
+                    <label class="form-check-label" for="referenciasComprobadas">Referencias comprobadas</label>
+                  </div>
+                  <div class="small text-danger" data-verification-error
+                    th:if="${erroresVerificacion['referenciasComprobadas'] != null}"
+                    th:text="${erroresVerificacion['referenciasComprobadas']}"></div>
+                </div>
+              </div>
+            </fieldset>
+            <div class="mb-3">
+              <label class="form-label" for="resultadoVerificacion">Resultado</label>
+              <select class="form-select" id="resultadoVerificacion" name="resultado"
+                aria-describedby="resultadoVerificacionError" required>
+                <option value="">Selecciona un resultado</option>
+                <option th:if="${valoresRechazadosVerificacion['resultado'] != null}"
+                  th:value="${valoresRechazadosVerificacion['resultado']}" selected
+                  th:text="${'Valor no válido: ' + valoresRechazadosVerificacion['resultado']}"></option>
+                <option th:each="resultado : ${resultadosVerificacion}" th:value="${resultado}"
+                  th:selected="${verificacionForm.resultado == resultado}"
+                  th:text="${resultado == T(pe.edu.utp.alivio.model.ResultadoVerificacion).APROBADA ? 'Aprobada' : 'Rechazada'}"></option>
+              </select>
+              <div class="small text-danger" id="resultadoVerificacionError" data-verification-error
+                th:if="${erroresVerificacion['resultado'] != null}"
+                th:text="${erroresVerificacion['resultado']}"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="notaEvidencia">Evidencia revisada</label>
+              <textarea class="form-control" id="notaEvidencia" name="notaEvidencia"
+                th:text="${verificacionForm.notaEvidencia}" rows="3" maxlength="1000"
+                aria-describedby="evidenciaAyuda evidenciaError"></textarea>
+              <div class="form-text" id="evidenciaAyuda">Obligatoria para aprobar. Describe lo comprobado sin incluir datos personales innecesarios.</div>
+              <div class="small text-danger" id="evidenciaError" data-verification-error
+                th:if="${erroresVerificacion['notaEvidencia'] != null}"
+                th:text="${erroresVerificacion['notaEvidencia']}"></div>
+            </div>
+            <details class="admin-verification-optional mb-4">
+              <summary>Datos complementarios (opcional)</summary>
+              <div class="row g-3 pt-3">
+                <div class="col-md-5">
+                  <label class="form-label" for="aniosExperiencia">Años de experiencia</label>
+                  <input class="form-control" type="number" id="aniosExperiencia" name="aniosExperiencia"
+                    min="0" max="80"
+                    th:value="${valoresRechazadosVerificacion['aniosExperiencia'] ?: verificacionForm.aniosExperiencia}">
+                  <div class="small text-danger" data-verification-error
+                    th:if="${erroresVerificacion['aniosExperiencia'] != null}"
+                    th:text="${erroresVerificacion['aniosExperiencia']}"></div>
+                </div>
+                <div class="col-md-7">
+                  <label class="form-label" for="referenciaCredencial">Referencia de credencial</label>
+                  <input class="form-control" id="referenciaCredencial" name="referenciaCredencial"
+                    maxlength="100"
+                    th:value="${valoresRechazadosVerificacion['referenciaCredencial'] ?: verificacionForm.referenciaCredencial}">
+                  <div class="small text-danger" data-verification-error
+                    th:if="${erroresVerificacion['referenciaCredencial'] != null}"
+                    th:text="${erroresVerificacion['referenciaCredencial']}"></div>
+                </div>
+              </div>
+            </details>
+            <p class="form-text mt-3 mb-0">La fecha y el usuario revisor se guardan automáticamente. Cada profesional se verifica una sola vez.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn btn-alivio" type="submit">Guardar revisión</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div th:replace="~{admin/fragments :: confirmDeleteModal}"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/admin.js}" defer></script>
+  <script th:src="@{/js/validacion-reactiva.js}" defer></script>
+  <script th:src="@{/js/admin-profesionales.js}" defer></script>
+  <script th:src="@{/js/telefono-pegado.js}"></script>
+</body>
+
+</html>

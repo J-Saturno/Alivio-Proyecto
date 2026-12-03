@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detalle de reserva | Alivio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/alivio.css}">
+</head>
+<body class="admin-layout">
+  <main class="container py-5 admin-page">
+    <nav aria-label="Administración" class="admin-nav d-flex flex-wrap align-items-center gap-3 mb-4">
+      <a th:href="@{/admin/servicios}">Volver a servicios</a>
+      <form th:replace="~{admin/fragments :: logoutButton}"></form>
+    </nav>
+    <header class="admin-page-heading mb-4">
+      <div>
+        <p class="eyebrow">Administración · Servicios</p>
+        <h1>Reserva <span th:text="${reserva.codigo}">SOL-001</span></h1>
+        <p>Detalle de la reserva recibida desde el catálogo de servicios.</p>
+      </div>
+      <a class="btn btn-outline-danger align-self-start"
+        th:if="${reserva.estado.name() == 'PENDIENTE' or reserva.estado.name() == 'CANCELADA'}"
+        th:href="@{/admin/servicios/{codigo}/eliminar(codigo=${reserva.codigo})}">Eliminar reserva</a>
+    </header>
+    <section class="admin-panel p-4" aria-label="Datos de la reserva">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Servicio</dt>
+        <dd class="col-sm-8" th:text="${reserva.servicioSolicitado}">Servicio</dd>
+        <dt class="col-sm-4">Tipo de servicio</dt>
+        <dd class="col-sm-8"
+          th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(reserva.tipoServicio, '_', ' ')))}">Servicio</dd>
+        <dt class="col-sm-4">Paciente</dt>
+        <dd class="col-sm-8" th:text="${reserva.nombrePaciente}">Paciente</dd>
+        <dt class="col-sm-4">Edad</dt>
+        <dd class="col-sm-8" th:text="${reserva.edadPaciente != null ? reserva.edadPaciente + ' años' : 'No indicada'}">Edad</dd>
+        <dt class="col-sm-4">Contacto</dt>
+        <dd class="col-sm-8" th:text="${reserva.nombreContacto}">Contacto</dd>
+        <dt class="col-sm-4">Teléfono</dt>
+        <dd class="col-sm-8"><a th:href="${'tel:' + reserva.telefonoContacto}"
+          th:text="${reserva.telefonoContacto}">900000000</a></dd>
+        <dt class="col-sm-4">Distrito</dt>
+        <dd class="col-sm-8" th:text="${reserva.distrito}">Distrito</dd>
+        <dt class="col-sm-4">Fecha solicitada</dt>
+        <dd class="col-sm-8" th:text="${#temporals.format(reserva.fechaRequerida, 'dd/MM/yyyy')}">Fecha</dd>
+        <dt class="col-sm-4">Turno</dt>
+        <dd class="col-sm-8"
+          th:text="${reserva.turno.name() == 'DOCE_HORAS' ? 'Día (7:00 am - 7:00 pm)' : (reserva.turno.name() == 'NOCHE' ? 'Noche (7:00 pm - 7:00 am)' : #strings.capitalize(#strings.toLowerCase(#strings.replace(reserva.turno, '_', ' '))))}">Turno</dd>
+        <dt class="col-sm-4">Observaciones</dt>
+        <dd class="col-sm-8 text-break" th:text="${reserva.descripcion}">Detalles</dd>
+        <dt class="col-sm-4">Estado</dt>
+        <dd class="col-sm-8"><span class="badge"
+          th:classappend="${reserva.estado.name() == 'PENDIENTE'} ? 'badge-pending' : 'text-bg-warning'"
+          th:text="${reserva.estado}">PENDIENTE</span></dd>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

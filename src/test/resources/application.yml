@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: alivio-web-test
+  datasource:
+    url: ${ALIVIO_TEST_DB_URL:jdbc:postgresql://localhost:5432/alivio_web_test}
+    username: ${ALIVIO_TEST_DB_USERNAME:${ALIVIO_DB_USERNAME:postgres}}
+    password: ${ALIVIO_TEST_DB_PASSWORD:${ALIVIO_DB_PASSWORD:root123}}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  error:
+    whitelabel:
+      enabled: false
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      tracking-modes: cookie
+
+alivio:
+  admin:
+    security:
+      enabled: false
+  demo:
+    enabled: false

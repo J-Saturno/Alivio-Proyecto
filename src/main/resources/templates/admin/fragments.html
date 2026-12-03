@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <form th:fragment="logoutButton" th:action="@{/admin/salir}" method="post" class="ms-auto">
+    <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>
+  </form>
+  <div th:fragment="confirmDeleteModal" class="modal fade" id="modalConfirmarEliminacion"
+    tabindex="-1" aria-labelledby="tituloConfirmarEliminacion" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow mb-1">Administración</p>
+            <h2 class="modal-title h4" id="tituloConfirmarEliminacion" data-delete-title>
+              Confirmar eliminación
+            </h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form th:action="@{/admin/eliminacion/no-configurada}" method="post" data-delete-form
+          aria-describedby="avisoEliminacion">
+          <div class="modal-body">
+            <p class="mb-3" data-delete-detail></p>
+            <p class="alert alert-warning mb-0" id="avisoEliminacion">
+              Esta acción elimina el registro de forma permanente.
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn btn-danger" type="submit">Confirmar eliminación</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

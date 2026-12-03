@@ -1,0 +1,9 @@
+/.worktrees/
+/target/
+/.idea/
+/.vscode/
+/.superpowers/
+*.log
+/application-local.properties
+/.env
+/backups/

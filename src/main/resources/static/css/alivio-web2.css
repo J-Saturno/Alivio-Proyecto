@@ -1,0 +1,321 @@
+
+
+/* GENERAL */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ============================= */
+/* Portada */
+/* ============================= */
+
+.hero-fondo {
+    position: relative;
+    padding: 120px 0;
+    background-image: linear-gradient( to right,rgba(227, 233, 235, 0.966) 0%, rgba(201, 187, 187, 0.062) 60%, rgba(95, 86, 86, 0.2) 100%), 
+    url('/imagen/fondo1.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #f8f9fa;
+}
+
+.hero-etiqueta {
+    background-color: rgba(12, 87, 58, 0.144);
+    font-size: 0.98rem;
+    letter-spacing: 1.3px;
+    color: #18664dea;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.hero-description {
+    max-width: 550px;
+    text-align: justify;
+    font-size: 1.19rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+/* ============================= */
+/* Contenido con tarjetas */
+/* ============================= */
+
+.subtitulo-uppercase {
+    background-color: #add8d38a;
+    color: #156159;
+    letter-spacing: 0.20rem;
+}
+
+.titulo-elegante {
+    font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+.texto-descriptivo-agrupado {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 1.09rem;
+}
+
+.tarjeta-feature {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.144);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarjeta-feature:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(21, 97, 89, 0.1);
+}
+.icono-box {
+    transition: transform 0.3s ease;
+}
+.tarjeta-feature:hover .icono-box {
+    transform: scale(1.12);
+}
+
+
+
+
+/* ============================= */
+/* Servicios (inicio) */
+/* ============================= */
+
+:root {
+    --color-principal: #13756c;
+} 
+
+.img-seccion {
+    height: 450px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.caja-texto {
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.titulo-servicio {
+    font-size: 1.80rem;
+    margin-bottom: 1rem;
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+
+.btn-salud {
+    background-color: var(--color-principal);
+    color: #ffffff;
+    border: 2px solid var(--color-principal);
+    padding: 10px 28px;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-decoration: none; 
+    box-shadow: 0 4px 12px rgba(19, 117, 108, 0.25);
+}
+
+
+/* ============================= */
+/* Productos */
+/* ============================= */
+
+.img-producto {
+    height: 100%;
+    object-fit: contain; 
+}
+
+.badge-etiqueta {
+    display: inline-block;
+    background-color: rgba(34, 146, 146, 0.116);
+    color: #267970;
+    font-size: 0.80rem;
+    letter-spacing: 0.8px;
+    border-radius: 4px;
+
+}
+
+.btn-alivio-sm {
+    background-color: #156159;
+    color: #fff;
+    font-size: 0.82rem;
+    border: none;
+}
+.btn-alivio-sm:hover {
+    background-color: #0c4e48;
+    color: #fff;
+}
+
+.btn-outline-alivio {
+    color: #156159;
+    border: 2px solid #156159;
+    background: transparent;
+}
+.btn-outline-alivio:hover {
+    background-color: #156159;
+    color: #fff;
+}
+
+
+/* ============================= */
+/* Beneficios */
+/* ============================= */
+
+.tarjeta-caracteristica {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarjeta-caracteristica:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(13, 110, 81, 0.1) !important;
+}
+
+
+/* ============================= */
+/* datos estadisticos */
+/* ============================= */
+
+.tarjeta-metrica {
+    border-radius: 4px;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tarjeta-metrica:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.11) !important;
+}
+
+.numero-metrica {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #156159;
+    line-height: 1.7;
+}
+
+.titulo-metrica {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 1.2rem;
+    color: #0f2723;
+}
+
+.texto-metrica {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+
+
+/* GESTIÓN DE SOLICITUDES */
+
+#gestionSolicitudes {
+
+    background-color: #ffffff;
+    border-radius: 20px;
+    padding: 35px 20px; 
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.082);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarjeta-feature:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(21, 97, 89, 0.1);
+}
+
+.icono-box {
+    color: #156159;
+    margin-bottom: 20px;
+    transition: transform 0.3s ease;
+}
+
+.tarjeta-feature:hover .icono-box {
+    transform: scale(1.12);
+}
+
+.tarjeta-feature .card-title {
+    color: #1c2a38;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    
+}
+
+.tarjeta-feature .card-text {
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+
+
+
+/* ===================================== */
+/* sección de Servicios */
+/* ===================================== */
+
+
+.row-servicios .card .card-img-top {
+    height: 180px;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Títulos de los servicios */
+.row-servicios .card .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2b303a;
+    margin-bottom: 0.6rem;
+}
+
+/* Descripción de los servicios */
+.row-servicios .card .card-text {
+    font-size: 0.85rem;
+    color: #5c636a;
+    line-height: 1.4;
+}
+
+
+/* ===================================== */
+/* MODAL DE LOGIN */
+/* ===================================== */
+.modal .form-control:focus {
+    border-color: #156159;
+    box-shadow: 0 0 0 0.25rem rgba(21, 97, 89, 0.12);
+}
+
+.modal .btn-success {
+    background-color: #156159;
+    border-color: #156159;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.modal .btn-success:hover {
+    background-color: #114e47;
+    border-color: #114e47;
+    transform: translateY(-1px);
+}
+
+.modal .was-validated .form-control:invalid, 
+.modal .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.modal .was-validated .form-control:valid, 
+.modal .form-control.is-valid {
+    border-color: #156159;
+}
+
+/* ============================= */
+/* fotos */
+/* ============================= */
+
+.img-rectangulo-vertical {
+    height: 480px; 
+    object-fit: cover; 
+    object-position: center;
+    border-radius: 0;
+}
+

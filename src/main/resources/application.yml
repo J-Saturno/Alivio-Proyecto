@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: alivio-web
+  config:
+    import: optional:file:./application-local.properties
+  datasource:
+    url: ${ALIVIO_DB_URL:jdbc:postgresql://localhost:5432/alivio_web}
+    username: ${ALIVIO_DB_USERNAME:postgres}
+    password: ${ALIVIO_DB_PASSWORD:@Jukisiruba1}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      initialization-fail-timeout: 1
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8081
+  error:
+    whitelabel:
+      enabled: false
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      tracking-modes: cookie
+
+alivio:
+  admin:
+    security:
+      enabled: true
+    username: "${ALIVIO_ADMIN_USERNAME:admin}"
+    password: "${ALIVIO_ADMIN_PASSWORD:admin123}"
+  demo:
+    enabled: ${ALIVIO_DEMO_ENABLED:false}
+  jwt:
+    secret: ${ALIVIO_JWT_SECRET:alivio-desarrollo-cambiar-para-produccion-2026}
+    expiration-ms: ${ALIVIO_JWT_EXPIRATION_MS:2592000000}
+    cookie-secure: ${ALIVIO_JWT_COOKIE_SECURE:false}
