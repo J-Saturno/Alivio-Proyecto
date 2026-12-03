@@ -99,13 +99,13 @@ class SeguimientoControllerTest {
     @Test
     void emisionYRevocacionExigenAutenticacionYCsrf() throws Exception {
         String codigo = solicitud().getCodigo();
-        MvcResult login = mvc.perform(get("/admin/ingresar")).andReturn();
+        MvcResult login = mvc.perform(get("/cuenta/ingresar")).andReturn();
         CsrfToken csrf = (CsrfToken) login.getRequest().getAttribute("_csrf");
         MockHttpSession anonima = (MockHttpSession) login.getRequest().getSession(false);
         for (String accion : new String[] {"emitir", "revocar"}) {
             mvc.perform(post("/admin/solicitudes/{codigo}/seguimiento/{accion}", codigo, accion)
                 .session(anonima).param(csrf.getParameterName(), csrf.getToken()))
-                .andExpect(redirectedUrl("/admin/ingresar"));
+                .andExpect(redirectedUrl("/cuenta/ingresar"));
         }
         MockHttpSession sesion = ingresar();
         for (String accion : new String[] {"emitir", "revocar"}) {
@@ -135,10 +135,10 @@ class SeguimientoControllerTest {
     }
 
     private MockHttpSession ingresar() throws Exception {
-        MvcResult pagina = mvc.perform(get("/admin/ingresar")).andReturn();
+        MvcResult pagina = mvc.perform(get("/cuenta/ingresar")).andReturn();
         CsrfToken csrf = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
         MockHttpSession sesion = (MockHttpSession) pagina.getRequest().getSession(false);
-        mvc.perform(post("/admin/ingresar").session(sesion)
+        mvc.perform(post("/cuenta/ingresar").session(sesion)
             .param(csrf.getParameterName(), csrf.getToken())
             .param("username", "seguimiento-coordinador").param("password", "clave-de-prueba"))
             .andExpect(redirectedUrl("/admin/solicitudes"));

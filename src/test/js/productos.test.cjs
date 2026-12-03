@@ -89,6 +89,8 @@ test('checkout success clears the cart even if a previous save failed', async ()
   byId('addToCartButton').fire('click');
   assert.equal(byId('cartStorageWarning').hidden, false);
 
+  byId('paymentDemo').checked = true;
+
   await byId('checkoutForm').fire('submit', {
     preventDefault() {},
     currentTarget: byId('checkoutForm'),
@@ -99,4 +101,7 @@ test('checkout success clears the cart even if a previous save failed', async ()
   assert.equal(byId('cartItems').children.length, 0);
   assert.equal(byId('cartEmpty').hidden, false);
   assert.equal(byId('checkoutButton').disabled, true);
+  byId('checkoutModal').fire('hidden.bs.modal');
+  assert.match(byId('purchaseSuccessMessage').textContent, /demostración/i);
+  assert.match(byId('purchaseSuccessMessage').textContent, /no se realizó ningún cobro/i);
 });

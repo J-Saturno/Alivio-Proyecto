@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import pe.edu.utp.alivio.model.CategoriaProducto;
 import pe.edu.utp.alivio.model.OfertaProducto;
@@ -16,6 +17,7 @@ import pe.edu.utp.alivio.repository.OfertaServicioRepository;
 @Configuration
 public class CatalogoInicialConfig {
     @Bean
+    @Order(1)
     CommandLineRunner inicializarCatalogos(OfertaProductoRepository productos,
             OfertaServicioRepository servicios) {
         return args -> {

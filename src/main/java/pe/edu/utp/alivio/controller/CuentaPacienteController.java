@@ -4,6 +4,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -44,6 +46,11 @@ public class CuentaPacienteController {
         this.pedidos = pedidos;
         this.alquileres = alquileres;
         this.registrosOcultos = registrosOcultos;
+    }
+
+    @InitBinder("cuenta")
+    public void protegerRegistro(WebDataBinder binder) {
+        binder.setDisallowedFields("id", "rol", "activo");
     }
 
     @GetMapping("/cuenta/ingresar")
@@ -97,9 +104,7 @@ public class CuentaPacienteController {
         if (cuenta.getUsername() != null && cuentas.existsByUsername(cuenta.getUsername())) {
             binding.rejectValue("username", "usuario.duplicado", "Este usuario ya está registrado");
         }
-        if (!"PACIENTE".equals(cuenta.getRol()) && !"CUIDADOR".equals(cuenta.getRol())) {
-            cuenta.setRol("PACIENTE");
-        }
+        cuenta.setRol("PACIENTE");
         if (binding.hasErrors()) return "cuenta/registro";
         cuenta.setPassword(passwordEncoder.encode(cuenta.getPassword()));
         cuenta.setActivo(true);

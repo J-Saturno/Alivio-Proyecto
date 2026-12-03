@@ -70,6 +70,28 @@ public class ProductoCatalogo {
         return icono;
     }
 
+    public String getImagenUrl() {
+        return switch (codigo) {
+            case "ALV-P001" -> "/img/productos/silla-ruedas-estandar.jpg";
+            case "ALV-P002" -> "/img/productos/silla-ruedas-reclinable.jpg";
+            case "ALV-P003" -> "/img/productos/caminador-ruedas.jpg";
+            case "ALV-P004" -> "/img/productos/cama-clinica.jpg";
+            case "ALV-P005" -> "/img/productos/colchon-antiescaras.jpg";
+            case "ALV-P006" -> "/img/productos/tensiometro-digital.jpg";
+            case "ALV-P007" -> "/img/productos/oximetro-pulso.jpg";
+            case "ALV-P008" -> "/img/productos/barra-apoyo-bano.jpg";
+            case "ALV-P009" -> "/img/productos/silla-ducha.jpg";
+            case "ALV-P010" -> "/img/productos/kit-higiene.jpg";
+            default -> switch (categoria) {
+                case MOVILIDAD -> "/img/categorias/movilidad.png";
+                case BIENESTAR -> "/img/categorias/bienestar.png";
+                case SALUD -> "/img/categorias/salud.png";
+                case PROTECCION -> "/img/categorias/proteccion.png";
+                case ASEO_DIARIO -> "/img/categorias/aseo.png";
+            };
+        };
+    }
+
     public BigDecimal getPrecio() {
         return precio;
     }

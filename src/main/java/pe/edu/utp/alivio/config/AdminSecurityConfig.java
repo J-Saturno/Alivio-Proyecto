@@ -5,7 +5,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -22,11 +21,9 @@ import pe.edu.utp.alivio.service.CuentaPacienteDetailsService;
 @Configuration
 public class AdminSecurityConfig {
     @Bean
-    @Order(2)
     SecurityFilterChain securityFilterChain(HttpSecurity http,
             JwtAuthenticationFilter jwtFilter,
             @Value("${alivio.admin.security.enabled:true}") boolean enabled,
-            @Value("${alivio.admin.remember-key:alivio-admin-recordarme-cambiar-en-produccion}") String rememberKey,
             CuentaPacienteDetailsService accountDetails,
             JwtAuthenticationSuccessHandler loginSuccess,
             JwtLogoutSuccessHandler logoutSuccess) throws Exception {
@@ -40,18 +37,20 @@ public class AdminSecurityConfig {
         csrfRequestHandler.setCsrfRequestAttributeName(null);
         return http.csrf(csrf -> csrf.csrfTokenRequestHandler(csrfRequestHandler))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/admin/ingresar").permitAll()
+                .requestMatchers("/cuenta/ingresar", "/cuenta/registro", "/admin/ingresar").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/paciente/**").hasAnyRole("PACIENTE", "CUIDADOR")
+                .requestMatchers("/cuenta/salir").authenticated()
                 .anyRequest().permitAll())
             .userDetailsService(accountDetails)
-            .formLogin(form -> form.loginPage("/admin/ingresar")
-                .loginProcessingUrl("/admin/ingresar")
-                .successHandler(loginSuccess))
-            .rememberMe(remember -> remember
-                .rememberMeParameter("remember-me")
-                .rememberMeCookieName("alivio_admin_recordarme")
-                .key(rememberKey))
-            .logout(logout -> logout.logoutUrl("/admin/salir")
+            .formLogin(form -> form.loginPage("/cuenta/ingresar")
+                .loginProcessingUrl("/cuenta/ingresar")
+                .successHandler(loginSuccess)
+                .permitAll())
+            .logout(logout -> logout
+                .logoutRequestMatcher(request -> "POST".equals(request.getMethod())
+                    && ("/cuenta/salir".equals(request.getRequestURI().substring(request.getContextPath().length()))
+                        || "/admin/salir".equals(request.getRequestURI().substring(request.getContextPath().length()))))
                 .logoutSuccessHandler(logoutSuccess))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
             .build();

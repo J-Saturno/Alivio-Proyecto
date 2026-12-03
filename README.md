@@ -24,11 +24,13 @@ JPA conecta obligatoriamente a PostgreSQL y crea o actualiza las tablas mediante
 
 Abrir http://localhost:8081.
 
-El archivo `application-local.properties` es opcional y permite configurar PostgreSQL localmente. Si se copia desde el ejemplo, ajustar sus credenciales de base de datos según la instalación. Para desarrollo local, el acceso administrativo tiene los valores por defecto `admin` / `admin123`, distintos de los de PostgreSQL; se pueden sobrescribir con `ALIVIO_ADMIN_USERNAME` y `ALIVIO_ADMIN_PASSWORD`. El archivo local está ignorado por Git y no se sube al repositorio.
+El archivo `application-local.properties` es opcional y permite configurar PostgreSQL localmente. Si se copia desde el ejemplo, ajustar sus credenciales de base de datos según la instalación. Configura `ALIVIO_ADMIN_USERNAME`, `ALIVIO_ADMIN_PASSWORD` y `ALIVIO_JWT_SECRET` en el entorno o en el archivo local ignorado por Git. No hay credenciales predeterminadas. El archivo local está ignorado por Git y no se sube al repositorio.
 
 El acceso administrativo requiere ambas credenciales; no se debe desactivar la protección para resolver un error de arranque. Antes de un despliegue público, reemplazar las credenciales de desarrollo por valores propios y servir la aplicación mediante HTTPS.
 
-El catálogo inicial de productos y servicios se completa desde Java al iniciar la aplicación, insertando solo productos y servicios que aún no existen. La base no incluye profesionales ni solicitudes ficticias; para cargar esos datos demo, agregar `alivio.demo.enabled=true` al archivo local o definir `ALIVIO_DEMO_ENABLED=true`. Los datos demo solo se agregan cuando ambos registros están vacíos.
+El catálogo inicial de productos y servicios se completa desde Java al iniciar la aplicación, insertando solo productos y servicios que aún no existen. Para cargar ejemplos ficticios, definir `ALIVIO_DEMO_ENABLED=true` y una contraseña propia en `ALIVIO_DEMO_PASSWORD` dentro del archivo local ignorado por Git o como variables de entorno en Render. El cargador añade dos cuentas `PACIENTE` (`demo.maria` y `demo.carlos`), tres pedidos pendientes y dos enfermeras técnicas adicionales. Si profesionales y solicitudes están vacíos, añade también los tres profesionales y dos solicitudes originales. Al reiniciar comprueba los ejemplos existentes y no vuelve a crear cuentas, enfermeras ni pedidos; tampoco reemplaza contraseñas de cuentas ya existentes. Estos datos no se cargan cuando `ALIVIO_DEMO_ENABLED` está desactivado.
+
+Las diez imágenes ilustrativas de productos están guardadas en `src/main/resources/static/img/productos/` y se incluyen con el repositorio; no requieren acceso a internet en el laboratorio. En Productos se puede elegir **Pago de demostración** al finalizar una compra. Esa elección muestra un recorrido de presentación sin procesar tarjetas ni realizar cargos; el pedido permanece pendiente de confirmación y no se registra como pagado.
 
 ## Funciones de esta etapa
 
@@ -43,7 +45,7 @@ El catálogo inicial de productos y servicios se completa desde Java al iniciar 
 - Para asignar, el panel propone profesionales disponibles cuya especialidad y distrito coinciden con la solicitud y que no tienen otra atención superpuesta en esa fecha. Los distritos de cobertura se escriben separados por comas; se comparan como nombres completos sin distinguir tildes ni mayúsculas. La elección final sigue siendo del coordinador y el servidor rechaza un POST incompatible.
 - Los turnos de 12 y 24 horas bloquean conservadoramente cualquier otro turno de esa fecha. `disponible` es un indicador manual; todavía no hay calendario laboral personal ni horarios de inicio y fin.
 - Postulaciones: formulario público en `/postular` con datos profesionales y CV PDF de hasta 5 MB. Se guardan como pendientes en PostgreSQL y no aparecen entre profesionales asignables.
-- Administración: inicio de sesión en `/admin/ingresar`, revisión privada de postulaciones y descarga del CV como adjunto. Una aceptación crea el registro profesional como no disponible. La decisión requiere nota interna y evita aprobaciones duplicadas.
+- Administración: inicio de sesión común en `/cuenta/ingresar`, revisión privada de postulaciones y descarga del CV como adjunto. Una aceptación crea el registro profesional como no disponible. La decisión requiere nota interna y evita aprobaciones duplicadas.
 - La llamada o el mensaje de aceptación y la incorporación al grupo de WhatsApp son tareas manuales del equipo de Alivio.
 
 ## Validación y limpieza de textos
@@ -70,11 +72,11 @@ Las respuestas de seguimiento no se almacenan en caché ni se indexan y no enví
 
 ## Acceso administrativo
 
-Desde la portada seleccionar `Administración` e ingresar con las credenciales configuradas. Las páginas y descargas bajo `/admin/**` requieren sesión. Los CV no se publican como archivos estáticos.
+Desde la portada seleccionar `Iniciar sesión` e ingresar con las credenciales configuradas. El sistema dirige a las cuentas ADMIN al panel y a pacientes/cuidadores a su espacio. Las páginas y descargas bajo `/admin/**` requieren sesión y rol ADMIN. Los CV no se publican como archivos estáticos.
 
 ## Cuenta de pacientes y cuidadores
 
-La aplicación incluye registros separados para pacientes y cuidadores en `/cuenta/registro`. El inicio de sesión está en `/cuenta/ingresar` y las páginas privadas están bajo `/paciente/**`. Las contraseñas se guardan cifradas con BCrypt y la autenticación se mantiene mediante un JWT firmado en una cookie HttpOnly persistente que se renueva mientras la cuenta está activa (30 días de inactividad por defecto, eliminada al cerrar sesión). El secreto, la duración y la exigencia de HTTPS para la cookie se configuran con `alivio.jwt.secret`, `alivio.jwt.expiration-ms` y `alivio.jwt.cookie-secure`. Esta cuenta no usa ni comparte entidades, rutas ni datos del proyecto AppSmartPhones.
+El registro público en `/cuenta/registro` crea únicamente cuentas PACIENTE; el rol CUIDADOR no se asigna desde un formulario público. El inicio de sesión está en `/cuenta/ingresar` y las páginas privadas están bajo `/paciente/**`. Las contraseñas se guardan cifradas con BCrypt y la autenticación se mantiene mediante un JWT firmado en una cookie HttpOnly persistente que se renueva mientras la cuenta está activa (30 días de inactividad por defecto; al cerrar sesión se borra la cookie, aunque un token previamente copiado conserva validez hasta su vencimiento). El secreto, la duración y la exigencia de HTTPS para la cookie se configuran con `alivio.jwt.secret`, `alivio.jwt.expiration-ms` y `alivio.jwt.cookie-secure`. Esta cuenta no usa ni comparte entidades, rutas ni datos del proyecto AppSmartPhones.
 
 ## Verificar
 
@@ -84,7 +86,7 @@ node --test src/test/js/admin-focus.test.cjs src/test/js/telefono-pegado.test.cj
 .\mvnw.cmd package -DskipTests
 ```
 
-Las pruebas Java también requieren PostgreSQL; usan `alivio_web_test` con `ddl-auto=create-drop` y no se conectan a la base de uso normal. Se pueden configurar con `ALIVIO_TEST_DB_URL`, `ALIVIO_TEST_DB_USERNAME` y `ALIVIO_TEST_DB_PASSWORD`. No se usa H2 ni otra base en memoria.
+Las pruebas Java también requieren PostgreSQL; usan `alivio_web_test` con `ddl-auto=create-drop` y no se conectan a la base de uso normal. Se pueden configurar con `ALIVIO_TEST_DB_URL`, `ALIVIO_TEST_DB_USERNAME` y `ALIVIO_TEST_DB_PASSWORD`. Para usar `.\mvnw.cmd test` sin definir variables en cada terminal, crear `application-test-local.properties` en la raíz con una sola línea `ALIVIO_TEST_DB_PASSWORD=<contraseña local>`; el archivo está ignorado por Git. No se usa H2 ni otra base en memoria.
 
 ## Docker
 

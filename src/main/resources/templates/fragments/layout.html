@@ -32,11 +32,11 @@
                         </li>
                         <li class="nav-item mx-2"><a class="nav-link" th:href="@{/nosotros}">Nosotros</a></li>
                         <li class="nav-item mx-2"><a class="nav-link" th:href="@{/postular}">Únete al equipo</a></li>
-                        <li class="nav-item mx-2"><a class="nav-link"
-                                th:href="@{/admin/solicitudes}">Administración</a></li>
+                        <li class="nav-item ms-lg-3" sec:authorize="isAnonymous()"><a class="nav-link" th:href="@{/cuenta/registro}">Registrarse</a></li>
                         <li class="nav-item ms-lg-3" sec:authorize="isAnonymous()"><a
                                 class="btn btn-alivio nav-cta py-2 px-4 rounded-5"
                                 th:href="@{/cuenta/ingresar}">Iniciar sesión</a></li>
+                        <li class="nav-item ms-lg-3" sec:authorize="hasRole('ADMIN')"><a class="btn btn-alivio nav-cta py-2 px-3 rounded-5" th:href="@{/admin/solicitudes}">Panel</a></li>
                         <li class="nav-item ms-lg-3" sec:authorize="hasAnyRole('PACIENTE', 'CUIDADOR')">
                             <a class="btn btn-alivio nav-cta py-2 px-3 rounded-5" th:href="@{/paciente/inicio}">
                                 <i class="fa-regular fa-user me-1" aria-hidden="true"></i>Mi espacio

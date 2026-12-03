@@ -112,7 +112,7 @@ class AdminPedidoCompraControllerTest {
     void requiereAccesoAdministrativo() throws Exception {
         mvc.perform(get("/admin/pedidos"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
     }
 
     private PedidoCompra guardarPedido() {
@@ -146,11 +146,11 @@ class AdminPedidoCompraControllerTest {
     }
 
     private MockHttpSession ingresarComoAdmin() throws Exception {
-        MvcResult ingreso = mvc.perform(get("/admin/ingresar")).andReturn();
+        MvcResult ingreso = mvc.perform(get("/cuenta/ingresar")).andReturn();
         CsrfToken token = (CsrfToken) ingreso.getRequest().getAttribute("_csrf");
         MockHttpSession sesion = (MockHttpSession) ingreso.getRequest().getSession(false);
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                .post("/admin/ingresar").session(sesion)
+                .post("/cuenta/ingresar").session(sesion)
                 .param(token.getParameterName(), token.getToken())
                 .param("username", "coordinador")
                 .param("password", "clave-de-prueba"))

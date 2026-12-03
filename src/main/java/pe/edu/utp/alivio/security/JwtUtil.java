@@ -5,8 +5,6 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -16,8 +14,7 @@ public class JwtUtil {
     private final SecretKey signingKey;
     private final long expirationMs;
 
-    public JwtUtil(@Value("${alivio.jwt.secret:alivio-desarrollo-cambiar-para-produccion-2026}") String secret,
-                   @Value("${alivio.jwt.expiration-ms:2592000000}") long expirationMs) {
+    public JwtUtil(String secret, long expirationMs) {
         if (secret.length() < 32) {
             throw new IllegalStateException("alivio.jwt.secret debe tener al menos 32 caracteres");
         }

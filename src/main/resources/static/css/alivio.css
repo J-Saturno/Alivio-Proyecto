@@ -976,6 +976,18 @@ textarea:focus-visible {
   font-size: 4.3rem;
   height: 11rem;
   justify-content: center;
+  overflow: hidden;
+}
+.catalog-card-image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.catalog-payment-note {
+  color: #477a74;
+  font-size: 0.78rem;
+  margin: 0.35rem 0 0;
 }
 .catalog-product-icon,
 .service-catalog-icon {
@@ -1347,6 +1359,7 @@ textarea:focus-visible {
   display: flex;
   font-size: 4.3rem;
   justify-content: center;
+  overflow: hidden;
   width: 100%;
 }
 .service-catalog-art--CUIDADO_DOMICILIARIO {

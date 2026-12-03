@@ -321,7 +321,12 @@
           throw new Error(message);
         }
 
-        purchaseConfirmation = responseBody;
+        purchaseConfirmation = byId("paymentDemo").checked
+          ? {
+              ...responseBody,
+              mensaje: "Tu pedido quedó registrado. Seleccionaste el pago de demostración: no se realizó ningún cobro y el pedido sigue pendiente de confirmación."
+            }
+          : responseBody;
         clearCart();
         showPurchaseSuccessAfterCheckout = true;
         bootstrap.Modal.getOrCreateInstance(checkoutModal).hide();

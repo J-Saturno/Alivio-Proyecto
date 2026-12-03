@@ -6,7 +6,7 @@ spring:
   datasource:
     url: ${ALIVIO_DB_URL:jdbc:postgresql://localhost:5432/alivio_web}
     username: ${ALIVIO_DB_USERNAME:postgres}
-    password: ${ALIVIO_DB_PASSWORD:@Jukisiruba1}
+    password: ${ALIVIO_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       initialization-fail-timeout: 1
@@ -41,11 +41,12 @@ alivio:
   admin:
     security:
       enabled: true
-    username: "${ALIVIO_ADMIN_USERNAME:admin}"
-    password: "${ALIVIO_ADMIN_PASSWORD:admin123}"
+    username: "${ALIVIO_ADMIN_USERNAME}"
+    password: "${ALIVIO_ADMIN_PASSWORD}"
   demo:
     enabled: ${ALIVIO_DEMO_ENABLED:false}
+    password: ${ALIVIO_DEMO_PASSWORD:}
   jwt:
-    secret: ${ALIVIO_JWT_SECRET:alivio-desarrollo-cambiar-para-produccion-2026}
+    secret: ${ALIVIO_JWT_SECRET}
     expiration-ms: ${ALIVIO_JWT_EXPIRATION_MS:2592000000}
     cookie-secure: ${ALIVIO_JWT_COOKIE_SECURE:false}

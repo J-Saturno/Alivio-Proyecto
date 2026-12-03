@@ -18,7 +18,7 @@ class AdminVerificacionSecurityTest {
     @Autowired MockMvc mvc;
     @Test void formularioPrivadoRequiereIngresoYRegistroRequiereCsrf() throws Exception {
         mvc.perform(get("/admin/profesionales/PRO-001/verificaciones"))
-            .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/cuenta/ingresar"));
         mvc.perform(post("/admin/profesionales/PRO-001/verificaciones").param("resultado", "RECHAZADA"))
             .andExpect(status().isForbidden());
     }

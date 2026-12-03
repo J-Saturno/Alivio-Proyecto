@@ -51,7 +51,7 @@ class CuentaPacienteControllerTest {
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Tipo de cuenta"))));
 
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "Luis Pérez")
                 .param("email", "luis@example.com")
                 .param("username", "luis-perez")
@@ -66,7 +66,7 @@ class CuentaPacienteControllerTest {
     @Test
     @Transactional
     void registraPacienteConDatosNormalizados() throws Exception {
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "  María   López  ")
                 .param("email", " maria@example.com ")
                 .param("username", "maria-lopez")
@@ -83,7 +83,7 @@ class CuentaPacienteControllerTest {
 
     @Test
     void rechazaNombreNoValidoYUsuarioDuplicado() throws Exception {
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "1234")
                 .param("username", "pa")
                 .param("email", "ana@example.com")
@@ -100,7 +100,7 @@ class CuentaPacienteControllerTest {
 
     @Test
     void springValidationExigeCorreoYContrasenaDeTresCaracteres() throws Exception {
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "Ana García")
                 .param("username", "ana.cuidado")
                 .param("password", "ab")
@@ -116,6 +116,7 @@ class CuentaPacienteControllerTest {
 
     @Test
     void sesionPacientePermaneceEnInicioYNoPermiteEntrarAAdministracion() throws Exception {
+        guardarCuenta("luis-perez");
         Cookie cookie = new Cookie(JwtCookieUtil.COOKIE_NAME, jwtUtil.generarToken("luis-perez", "PACIENTE"));
 
         mvc.perform(get("/").cookie(cookie))
@@ -127,7 +128,7 @@ class CuentaPacienteControllerTest {
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .string(org.hamcrest.Matchers.containsString("Cerrar sesión")))
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                .string(org.hamcrest.Matchers.containsString("href=\"/admin/solicitudes\">Administración</a>")))
+                .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("href=\"/admin/solicitudes\">Administración</a>"))))
             .andExpect(header().string("Set-Cookie",
                 org.hamcrest.Matchers.containsString("Max-Age=2592000")));
 
@@ -136,13 +137,13 @@ class CuentaPacienteControllerTest {
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .string(org.hamcrest.Matchers.containsString("href=\"/\"")))
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
-                .string(org.hamcrest.Matchers.containsString("href=\"/admin/solicitudes\">Administración</a>")));
+                .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("href=\"/admin/solicitudes\">Administración</a>"))));
 
         mvc.perform(get("/admin/solicitudes").cookie(cookie))
             .andExpect(result ->
                 assertThat(result.getResponse().getStatus()).isIn(302, 403));
 
-        mvc.perform(post("/cuenta/salir").cookie(cookie))
+        mvc.perform(post("/cuenta/salir").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).cookie(cookie))
             .andExpect(redirectedUrl("/cuenta/ingresar?salida"))
             .andExpect(header().string("Set-Cookie",
                 org.hamcrest.Matchers.containsString("Max-Age=0")));
@@ -427,7 +428,7 @@ class CuentaPacienteControllerTest {
     @Test
     @Transactional
     void alIniciarSesionParaComprarRegresaAlCatalogoConElCarritoPreservado() throws Exception {
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "Ana García")
                 .param("email", "ana.compra@example.com")
                 .param("username", "ana-compra")
@@ -439,7 +440,7 @@ class CuentaPacienteControllerTest {
             .andExpect(status().isOk())
             .andExpect(model().attribute("continuarCompra", true))
             .andReturn().getRequest().getSession(false);
-        var inicioSesion = mvc.perform(post("/cuenta/ingresar").session(session)
+        var inicioSesion = mvc.perform(post("/cuenta/ingresar").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).session(session)
                 .param("username", "ana-compra")
                 .param("password", "abc"))
             .andExpect(status().is3xxRedirection())
@@ -461,7 +462,7 @@ class CuentaPacienteControllerTest {
         Cookie cookie = new Cookie(JwtCookieUtil.COOKIE_NAME,
             jwtUtil.generarToken(cuenta.getUsername(), "PACIENTE"));
 
-        mvc.perform(post("/paciente/seguimiento/vincular").cookie(cookie)
+        mvc.perform(post("/paciente/seguimiento/vincular").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).cookie(cookie)
                 .param("enlaceSeguimiento", "/seguimiento/" + registro.token()))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/paciente/inicio"))
@@ -492,7 +493,7 @@ class CuentaPacienteControllerTest {
         CuentaPaciente cuenta = guardarCuenta("seguimiento-vacio");
         Cookie cookie = new Cookie(JwtCookieUtil.COOKIE_NAME,
             jwtUtil.generarToken(cuenta.getUsername(), "PACIENTE"));
-        var vinculacion = mvc.perform(post("/paciente/seguimiento/vincular")
+        var vinculacion = mvc.perform(post("/paciente/seguimiento/vincular").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                .cookie(cookie)
                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                .param("enlaceSeguimiento", ""))
@@ -512,7 +513,7 @@ class CuentaPacienteControllerTest {
     @Test
     @Transactional
     void inicioDeSesionEntregaCookieHttpOnlyJWT() throws Exception {
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "Ana García")
                 .param("email", "ana@example.com")
                 .param("username", "ana.cuidado")
@@ -520,7 +521,7 @@ class CuentaPacienteControllerTest {
                 .param("rol", "CUIDADOR"))
             .andExpect(status().is3xxRedirection());
 
-        var inicioSesion = mvc.perform(post("/cuenta/ingresar")
+        var inicioSesion = mvc.perform(post("/cuenta/ingresar").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("username", "ana.cuidado")
                 .param("password", "abc"))
             .andExpect(status().is3xxRedirection())
@@ -533,6 +534,9 @@ class CuentaPacienteControllerTest {
                     org.hamcrest.Matchers.containsString("Max-Age=2592000"))));
         MockHttpSession sesion = (MockHttpSession) inicioSesion.andReturn().getRequest().getSession(false);
         Cookie cookie = inicioSesion.andReturn().getResponse().getCookie(JwtCookieUtil.COOKIE_NAME);
+        mvc.perform(get("/paciente/inicio").session(sesion))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
 
         mvc.perform(get("/paciente/inicio").session(sesion).cookie(cookie))
             .andExpect(status().isOk())
@@ -563,7 +567,7 @@ class CuentaPacienteControllerTest {
     @Test
     @Transactional
     void alIniciarSesionDesdeSolicitarAtencionVuelveYAbreElFormulario() throws Exception {
-        mvc.perform(post("/cuenta/registro")
+        mvc.perform(post("/cuenta/registro").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
                 .param("nombreCompleto", "Ana García")
                 .param("email", "ana.solicitud@example.com")
                 .param("username", "ana-solicitud")
@@ -576,7 +580,7 @@ class CuentaPacienteControllerTest {
             .andExpect(model().attribute("continuarSolicitud", true))
             .andReturn().getRequest().getSession(false);
 
-        var inicioSesion = mvc.perform(post("/cuenta/ingresar").session(sesion)
+        var inicioSesion = mvc.perform(post("/cuenta/ingresar").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()).session(sesion)
                 .param("username", "ana-solicitud")
                 .param("password", "abc"))
             .andExpect(status().is3xxRedirection())
@@ -608,4 +612,55 @@ class CuentaPacienteControllerTest {
             TipoServicio.ADULTO_MAYOR, "Surco", LocalDate.now().plusDays(1), TurnoAtencion.MANANA,
             "Solicitud de prueba", null, null);
     }
-}
+    @Test
+    @Transactional
+    void jwtDeCuentaInactivaORolCambiadoNoAutorizaAcceso() throws Exception {
+        CuentaPaciente cuenta = guardarCuenta("jwt-vigencia");
+        Cookie cookie = new Cookie(JwtCookieUtil.COOKIE_NAME,
+            jwtUtil.generarToken(cuenta.getUsername(), "PACIENTE"));
+        cuenta.setActivo(false);
+        cuentas.saveAndFlush(cuenta);
+        mvc.perform(get("/paciente/inicio").cookie(cookie))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
+
+        cuenta.setActivo(true);
+        cuenta.setRol("CUIDADOR");
+        cuentas.saveAndFlush(cuenta);
+        mvc.perform(get("/paciente/inicio").cookie(cookie))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
+    }
+
+    @Test
+    @Transactional
+    void registroNoPuedeAsignarRolAdminNiSobrescribirCuentaExistente() throws Exception {
+        CuentaPaciente admin = guardarCuenta("registro-admin-protegido");
+        admin.setRol("ADMIN");
+        cuentas.saveAndFlush(admin);
+        mvc.perform(post("/cuenta/registro")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                .param("id", admin.getId().toString())
+                .param("rol", "ADMIN")
+                .param("activo", "false")
+                .param("nombreCompleto", "Usuario Prueba")
+                .param("email", "registro-seguro@example.com")
+                .param("username", "registro-seguro")
+                .param("password", "clave-segura"))
+            .andExpect(status().is3xxRedirection());
+        assertThat(cuentas.findByUsername("registro-seguro").orElseThrow().getRol()).isEqualTo("PACIENTE");
+        assertThat(cuentas.findByUsername("registro-admin-protegido").orElseThrow().getRol()).isEqualTo("ADMIN");
+    }
+
+    @Test
+    @Transactional
+    void accionesConCookieExigenCsrf() throws Exception {
+        CuentaPaciente cuenta = guardarCuenta("jwt-csrf");
+        Cookie cookie = new Cookie(JwtCookieUtil.COOKIE_NAME,
+            jwtUtil.generarToken(cuenta.getUsername(), "PACIENTE"));
+        mvc.perform(post("/paciente/registros/ocultar").cookie(cookie)
+                .param("tipo", "PEDIDO").param("codigo", "ALV-001"))
+            .andExpect(status().isForbidden());
+        mvc.perform(post("/cuenta/salir").cookie(cookie))
+            .andExpect(status().isForbidden());
+    }}

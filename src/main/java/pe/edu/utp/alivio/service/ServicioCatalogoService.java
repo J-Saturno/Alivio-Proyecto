@@ -103,5 +103,15 @@ public class ServicioCatalogoService {
         public String getIcono() {
             return icono;
         }
+
+        public String getImagenUrl() {
+            return switch (categoriaCodigo) {
+                case "CUIDADO_DOMICILIARIO" -> "/img/servicios/cuidado.jpg";
+                case "ENFERMERIA_DOMICILIO" -> "/img/servicios/enfermeria.jpg";
+                case "REHABILITACION_FISIOTERAPIA" -> "/img/servicios/rehabilitacion.webp";
+                case "PODOLOGIA_NUTRICION" -> "/img/servicios/nutricion.jpg";
+                default -> "/img/servicios/cuidado.jpg";
+            };
+        }
     }
 }

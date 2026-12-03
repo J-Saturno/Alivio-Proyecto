@@ -1,10 +1,12 @@
 spring:
   application:
     name: alivio-web-test
+  config:
+    import: optional:file:./application-test-local.properties
   datasource:
     url: ${ALIVIO_TEST_DB_URL:jdbc:postgresql://localhost:5432/alivio_web_test}
     username: ${ALIVIO_TEST_DB_USERNAME:${ALIVIO_DB_USERNAME:postgres}}
-    password: ${ALIVIO_TEST_DB_PASSWORD:${ALIVIO_DB_PASSWORD:root123}}
+    password: ${ALIVIO_TEST_DB_PASSWORD:${ALIVIO_DB_PASSWORD:}}
     driver-class-name: org.postgresql.Driver
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
@@ -34,3 +36,5 @@ alivio:
       enabled: false
   demo:
     enabled: false
+  jwt:
+    secret: alivio-test-secret-only-for-local-tests-2026

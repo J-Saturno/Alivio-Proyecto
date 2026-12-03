@@ -93,9 +93,13 @@ class InicioControllerTest {
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
                 "Total a pagar")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                "catalog-product-icon")))
+                "src=\"/img/productos/silla-ruedas-estandar.jpg\"")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                "fa-wheelchair")))
+                "src=\"/img/productos/tensiometro-digital.jpg\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                "Pago de demostración")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                "No se realizará ningún cobro")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
                 "id=\"purchaseTotal\"")))
             .andExpect(content().string(org.hamcrest.Matchers.not(
@@ -154,9 +158,8 @@ class InicioControllerTest {
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
                 "Orientación nutricional en casa")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("service-catalog-art")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("service-catalog-icon")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("fa-pump-soap")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("fa-apple-whole")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"/img/servicios/cuidado.jpg\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"/img/servicios/nutricion.jpg\"")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("Me interesa")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("confirmServiceReservationModal")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
@@ -182,8 +185,6 @@ class InicioControllerTest {
             .andExpect(content().string(org.hamcrest.Matchers.not(
                 org.hamcrest.Matchers.containsString("Al confirmar, enviaremos tu solicitud"))))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("50.00")))
-            .andExpect(content().string(org.hamcrest.Matchers.not(
-                org.hamcrest.Matchers.containsString("/img/servicios/"))))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("Explora Alivio")));
     }
 

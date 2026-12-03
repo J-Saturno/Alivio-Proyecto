@@ -56,10 +56,10 @@ class AdminSecurityTest {
             "Profesional de prueba", TipoProfesional.TECNICA,
             "987654321", "Ate, Molina, Santa Anita",
             TipoServicio.ADULTO_MAYOR, false));
-        MvcResult ingreso = mvc.perform(get("/admin/ingresar")).andReturn();
+        MvcResult ingreso = mvc.perform(get("/cuenta/ingresar")).andReturn();
         CsrfToken token = (CsrfToken) ingreso.getRequest().getAttribute("_csrf");
         MockHttpSession sesion = (MockHttpSession) ingreso.getRequest().getSession(false);
-        mvc.perform(post("/admin/ingresar").session(sesion)
+        mvc.perform(post("/cuenta/ingresar").session(sesion)
             .param(token.getParameterName(), token.getToken())
             .param("username", "coordinador").param("password", "clave-de-prueba"))
             .andExpect(status().is3xxRedirection());
@@ -130,10 +130,10 @@ class AdminSecurityTest {
     void visitanteDebeIniciarSesionParaVerAdministracion() throws Exception {
         mvc.perform(get("/admin/solicitudes"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
         mvc.perform(get("/admin/productos"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
         mvc.perform(get("/"))
             .andExpect(status().isOk());
         mvc.perform(get("/postular"))
@@ -141,38 +141,34 @@ class AdminSecurityTest {
             .andExpect(content().string(org.hamcrest.Matchers.containsString("_csrf")));
         mvc.perform(get("/admin/postulaciones/1/cv"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
         mvc.perform(get("/admin/solicitudes/SOL-001/candidatas"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
     }
 
     @Test
     void credencialesValidasAbrenElPanel() throws Exception {
-        MvcResult pagina = mvc.perform(get("/admin/ingresar"))
+        MvcResult pagina = mvc.perform(get("/cuenta/ingresar"))
             .andExpect(status().isOk())
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("Administración de cuidados domiciliarios")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("Acceso a tu cuenta Alivio")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("shadow-lg")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("novalidate")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("top-0 start-0 mt-2")))
-            .andExpect(content().string(org.hamcrest.Matchers.not(
-                org.hamcrest.Matchers.containsString("/cuenta/registro"))))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("/cuenta/registro")))
             .andReturn();
         CsrfToken token = (CsrfToken) pagina.getRequest().getAttribute("_csrf");
         MockHttpSession sesion = (MockHttpSession) pagina.getRequest().getSession(false);
-        mvc.perform(post("/admin/ingresar").session(sesion)
+        mvc.perform(post("/cuenta/ingresar").session(sesion)
             .param(token.getParameterName(), token.getToken())
             .param("username", "coordinador")
-            .param("password", "clave-de-prueba")
-            .param("remember-me", "on"))
+            .param("password", "clave-de-prueba"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/solicitudes"))
-            .andExpect(header().string("Set-Cookie",
-                org.hamcrest.Matchers.containsString("alivio_admin_recordarme")));
+            .andExpect(redirectedUrl("/admin/solicitudes"));
         mvc.perform(get("/").session(sesion))
             .andExpect(status().isOk())
             .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                "href=\"/admin/solicitudes\">Administración</a>")));
+                "href=\"/admin/solicitudes\">Panel</a>")));
         mvc.perform(get("/admin/postulaciones").session(sesion))
             .andExpect(status().isOk());
         mvc.perform(get("/admin/productos").session(sesion))
@@ -190,16 +186,16 @@ class AdminSecurityTest {
             .andExpect(redirectedUrl("/"));
         mvc.perform(get("/admin/solicitudes"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/admin/ingresar"));
+            .andExpect(redirectedUrl("/cuenta/ingresar"));
     }
 
     @Test
     @Transactional
     void altaDeProductoRequiereSesionAdministrativaYTokenCsrf() throws Exception {
-        MvcResult ingreso = mvc.perform(get("/admin/ingresar")).andReturn();
+        MvcResult ingreso = mvc.perform(get("/cuenta/ingresar")).andReturn();
         CsrfToken tokenIngreso = (CsrfToken) ingreso.getRequest().getAttribute("_csrf");
         MockHttpSession sesion = (MockHttpSession) ingreso.getRequest().getSession(false);
-        mvc.perform(post("/admin/ingresar").session(sesion)
+        mvc.perform(post("/cuenta/ingresar").session(sesion)
             .param(tokenIngreso.getParameterName(), tokenIngreso.getToken())
             .param("username", "coordinador").param("password", "clave-de-prueba"))
             .andExpect(status().is3xxRedirection());

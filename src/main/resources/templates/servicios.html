@@ -52,11 +52,9 @@
 
         <div class="service-catalog-grid" th:if="${!#lists.isEmpty(servicios)}">
           <article class="service-catalog-card" th:each="servicio : ${servicios}">
-            <div class="service-catalog-art"
-              th:classappend="' service-catalog-art--' + ${servicio.categoriaCodigo}"
-              aria-hidden="true">
-              <i class="catalog-product-icon service-catalog-icon"
-                th:classappend="' fa-solid ' + ${servicio.icono}"></i>
+            <div class="service-catalog-art">
+              <img class="catalog-card-image" th:src="${servicio.imagenUrl}"
+                th:alt="|Imagen ilustrativa de ${servicio.categoria}|" loading="lazy">
             </div>
             <div class="service-catalog-card-body">
               <span class="service-catalog-badge" th:text="${servicio.categoria}">Cuidado Domiciliario</span>

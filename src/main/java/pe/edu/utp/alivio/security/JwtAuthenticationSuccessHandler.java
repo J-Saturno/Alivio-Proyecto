@@ -24,31 +24,32 @@ public class JwtAuthenticationSuccessHandler implements AuthenticationSuccessHan
                                         Authentication authentication) throws IOException, ServletException {
         String rol = authentication.getAuthorities().stream()
             .findFirst().map(a -> a.getAuthority().replace("ROLE_", "")).orElse("PACIENTE");
-        String token = jwtUtil.generarToken(authentication.getName(), rol);
-        int maxAge = (int) (jwtUtil.getExpirationMs() / 1000);
-        response.addHeader("Set-Cookie", cookieUtil.crear(token, maxAge).toString());
         if ("ADMIN".equals(rol)) {
             response.sendRedirect("/admin/solicitudes");
             return;
         }
-        HttpSession session = request.getSession(true);
-        Object momentoContinuar = session.getAttribute("continuarSolicitud");
-        boolean continuarSolicitud = momentoContinuar instanceof Long momento
-            && System.currentTimeMillis() - momento < 15 * 60 * 1000;
-        session.removeAttribute("continuarSolicitud");
+        String token = jwtUtil.generarToken(authentication.getName(), rol);
+        int maxAge = (int) (jwtUtil.getExpirationMs() / 1000);
+        response.addHeader("Set-Cookie", cookieUtil.crear(token, maxAge).toString());
+        HttpSession previous = request.getSession(false);
+        Object solicitud = previous == null ? null : previous.getAttribute("continuarSolicitud");
+        Object compra = previous == null ? null : previous.getAttribute("continuarCompra");
+        boolean continuarSolicitud = solicitud instanceof Long momentoSolicitud
+            && System.currentTimeMillis() - momentoSolicitud < 15 * 60 * 1000;
+        boolean continuarCompra = compra instanceof Long momentoCompra
+            && System.currentTimeMillis() - momentoCompra < 15 * 60 * 1000;
+        if (previous != null) {
+            previous.invalidate();
+        }
         if (continuarSolicitud) {
             response.sendRedirect("/?abrirSolicitud=true");
             return;
         }
-        Object momentoCompra = session.getAttribute("continuarCompra");
-        boolean continuarCompra = momentoCompra instanceof Long momento
-            && System.currentTimeMillis() - momento < 15 * 60 * 1000;
-        session.removeAttribute("continuarCompra");
         if (continuarCompra) {
             response.sendRedirect("/productos?continuarCompra=true");
             return;
         }
-        session.setAttribute("mensajeInicioSesion",
+        request.getSession(true).setAttribute("mensajeInicioSesion",
             "¡Hola, " + authentication.getName()
                 + "! Ya estás en tu espacio de cuidado. Explora los servicios disponibles para ti y tu familia.");
         response.sendRedirect("/paciente/inicio");

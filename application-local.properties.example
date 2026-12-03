@@ -1,16 +1,12 @@
 # Copiar como application-local.properties (ignorado por Git).
-# Crear primero una base nueva llamada alivio_web.
-spring.datasource.url=jdbc:postgresql://localhost:5432/alivio_web
-spring.datasource.username=postgres
-spring.datasource.password=
-
-# Credenciales de desarrollo local para la web administrativa, distintas de PostgreSQL.
-# Cambiarlas antes de cualquier despliegue y no subir el archivo local a GitHub.
-alivio.admin.username=admin
-alivio.admin.password=admin123
-alivio.admin.remember-key=alivio-admin-recordarme-cambiar-en-produccion
-
-# Cuentas de pacientes y cuidadores. Cambiar el secreto en producción.
-alivio.jwt.secret=alivio-desarrollo-cambiar-para-produccion-2026
-alivio.jwt.expiration-ms=2592000000
-alivio.jwt.cookie-secure=false
+# PostgreSQL local y credenciales de desarrollo.
+ALIVIO_DB_PASSWORD=
+ALIVIO_ADMIN_USERNAME=
+ALIVIO_ADMIN_PASSWORD=
+# Secreto aleatorio de al menos 32 caracteres.
+ALIVIO_JWT_SECRET=
+ALIVIO_JWT_COOKIE_SECURE=false
+# Opcional: cuentas, pedidos y personal ficticios para una demostración.
+# Si activas los datos demo, define una contraseña propia (no se publica en Git).
+ALIVIO_DEMO_ENABLED=false
+ALIVIO_DEMO_PASSWORD=

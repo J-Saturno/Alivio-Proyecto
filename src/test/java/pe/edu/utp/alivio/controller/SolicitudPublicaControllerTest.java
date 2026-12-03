@@ -126,7 +126,9 @@ class SolicitudPublicaControllerTest {
             .andExpect(content().string(containsString("Seguimiento cercano")))
             .andExpect(content().string(containsString("Cuidado del adulto mayor</option>")))
             .andExpect(content().string(containsString("Trabaja con Alivio")))
-            .andExpect(content().string(containsString("Administración")))
+            .andExpect(content().string(containsString("Mi espacio")))
+            .andExpect(content().string(containsString("Cerrar sesión")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(containsString("href=\"/admin/solicitudes\">Administración"))))
             .andExpect(content().string(containsString("id=\"modalSolicitud\"")))
             .andReturn();
 
